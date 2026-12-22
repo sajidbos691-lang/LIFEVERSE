@@ -268,7 +268,7 @@ function drawCitizen(c,i){let x=c.x||100+i*60,phase=simClock*.19+i*1.7,step=Math
  ctx.font="bold 9px system-ui";let ww=ctx.measureText(workText).width;roundRect(-ww/2-7,19,ww+14,16,6,"#10243def","#fff");ctx.fillStyle="#e9f8ff";ctx.fillText(workText,0,31);
  ctx.restore()}
 function destination(c){let targets=places.map(p=>({x:p.x+95,y:p.y+145,name:p.name}));let t=targets[(Math.floor(simClock/500)+c.id)%targets.length];if(c.activity==="School")t=targets[0];if(c.activity==="Market")t=targets[1];if(c.activity==="Home")t=targets[2];if(c.activity==="Park")t=targets[3];if(c.activity==="Workshop")t=targets[4];return t}
-function tick(){if(!paused){simClock+=speed;state.characters.forEach((c,i)=>{if(!Number.isFinite(c.x)){c.x=90+i*80;c.y=330}if(!c.brain)initBrain(c);if(simClock>=(c.brain.nextThink||0))aiDecide(c,"independent real-time decision");if(!c.tx||simClock-c.lastMove>150){let t=destination(c);c.tx=t.x+(i%3-1)*20;c.ty=t.y+(i%2?15:-10);c.lastMove=simClock;if(Math.random()<.22){let acts=["School","Market","Park","Home","Workshop"];c.activity=acts[Math.floor(Math.random()*acts.length)];c.status=statusFor(c)}}let dx=c.tx-c.x,dy=c.ty-c.y,d=Math.hypot(dx,dy);if(d>3){c.x+=dx/d*.75*speed;c.y+=dy/d*.75*speed}else if(Math.random()<.012){c.lastMove=0} });if(Math.floor(simClock/900)!==lastTick){lastTick=Math.floor(simClock/900);persist();render()}}drawCity();requestAnimationFrame(tick)}
+function tick(){if(!paused){simClock+=speed;state.characters.forEach((c,i)=>{if(!Number.isFinite(c.x)){c.x=90+i*80;c.y=330}if(!c.brain)initBrain(c);if(simClock>=(c.brain.nextThink||0))aiDecide(c,"independent real-time decision");if(!state.directorNext)state.directorNext=simClock+2400;if(simClock>=state.directorNext&&state.characters.length<18){const types=["Student","Worker","Entrepreneur","Artist","Athlete"];const names=["Maya","Omar","Noah","Lina","Zayn","Aisha","Adam","Nora","Yusuf","Mira","Rayan","Layla","Samir","Hana","Ibrahim"];const type=types[Math.floor(Math.random()*types.length)],name=names[Math.floor(Math.random()*names.length)];if(!state.characters.some(v=>v.name===name)){const c={id:Date.now()+state.characters.length,name,age:16+Math.floor(Math.random()*24),type,emoji:({"Student":"🧑‍🎓","Entrepreneur":"🧑‍💼","Worker":"🧑‍🔧","Artist":"👩‍🎨","Athlete":"🏃"})[type],coins:0,level:1,progress:5,need:needFor({type})[0],needCoins:80+Math.floor(Math.random()*170),status:"A new resident is settling into the city",activity:"Home",x:70+Math.random()*760,y:350+Math.random()*130,home:state.characters.length%5,skill:10};initBrain(c);state.characters.push(c);log("CITY DIRECTOR welcomed "+name+" · "+type+" to the growing community.");persist();render()}state.directorNext=simClock+2400;}if(!c.tx||simClock-c.lastMove>150){let t=destination(c);c.tx=t.x+(i%3-1)*20;c.ty=t.y+(i%2?15:-10);c.lastMove=simClock;if(Math.random()<.22){let acts=["School","Market","Park","Home","Workshop"];c.activity=acts[Math.floor(Math.random()*acts.length)];c.status=statusFor(c)}}let dx=c.tx-c.x,dy=c.ty-c.y,d=Math.hypot(dx,dy);if(d>3){c.x+=dx/d*.75*speed;c.y+=dy/d*.75*speed}else if(Math.random()<.012){c.lastMove=0} });if(Math.floor(simClock/900)!==lastTick){lastTick=Math.floor(simClock/900);persist();render()}}drawCity();requestAnimationFrame(tick)}
 // Ensure new citizens start at sensible visible coordinates and old saves remain compatible.
 state.characters.forEach((c,i)=>{if(!Number.isFinite(c.x)){c.x=90+i*75;c.y=330}if(!c.activity)c.activity="Home";if(!c.tx)c.tx=c.x;if(!c.ty)c.ty=c.y;if(!c.skill)c.skill=10});
 render();persist();requestAnimationFrame(tick);
@@ -309,7 +309,14 @@ try{
   {name:"MARKET",x:15,z:-22,color:0xe58c75,roof:0x9c5145,icon:"🛒",need:"WORK"},
   {name:"HOMES",x:-15,z:12,color:0xd7a0c8,roof:0x674d83,icon:"🏠",need:"REST"},
   {name:"PARK",x:15,z:12,color:0x8bc783,roof:0x34784c,icon:"🌳",need:"TRAIN"},
-  {name:"WORKSHOP",x:0,z:30,color:0x9eafc8,roof:0x50627f,icon:"⚒",need:"SKILLS"}
+  {name:"WORKSHOP",x:0,z:30,color:0x9eafc8,roof:0x50627f,icon:"⚒",need:"SKILLS"},
+  {name:"HOSPITAL",x:-25,z:-4,color:0xf0e8df,roof:0xc65e68,icon:"✚",need:"HEALTH"},
+  {name:"CAFE",x:25,z:-4,color:0xd9a56f,roof:0x80543c,icon:"☕",need:"COMMUNITY"},
+  {name:"LIBRARY",x:-25,z:28,color:0xb5c8df,roof:0x536b91,icon:"📖",need:"LEARN"},
+  {name:"FAMILY HOMES",x:25,z:28,color:0xe0b8a2,roof:0x8a5c62,icon:"🏘",need:"FAMILY"},
+  {name:"GROCERY",x:-27,z:-29,color:0x9bd1b0,roof:0x397b62,icon:"🥬",need:"SUPPLIES"},
+  {name:"CITY HALL",x:27,z:-29,color:0xc3b8e8,roof:0x67559a,icon:"🏛",need:"COMMUNITY"},
+  {name:"SPORTS CLUB",x:0,z:-39,color:0x9ecbd9,roof:0x3e788e,icon:"⚽",need:"FITNESS"}
  ];
  const buildings=[];
  for(const d of buildingDefs){
@@ -356,14 +363,14 @@ try{
  if(type.includes("student")||need.includes("book")||need.includes("study"))return "School";
  if(type.includes("entrepreneur")||need.includes("business")||need.includes("shop"))return "Market";
  if(type.includes("artist")||need.includes("art"))return "Workshop";
- if(type.includes("athlete")||need.includes("fitness"))return "Park";
+ if(type.includes("athlete")||need.includes("fitness"))return "Park";if(need.includes("health"))return "Hospital";if(type.includes("worker"))return "Grocery";
  const hour=(new Date().getHours()+Math.floor((Date.now()/18000)%24))%24;
  if(hour<7||hour>21)return "Home";
  if(hour<11)return "School";
  if(hour<17)return "Workshop";
  return "Park";
 }
- function targetFor(c){const name=chooseCitizenGoal(c),map={School:0,Market:1,Home:2,Park:3,Workshop:4},b=buildingDefs[map[name]??0];return {point:new THREE.Vector3(b.x+(Math.random()-.5)*3.2,0,b.z+(Math.random()-.5)*3.2),place:name}}
+ function targetFor(c){const name=chooseCitizenGoal(c),map={School:0,Market:1,Home:2,Park:3,Workshop:4,Hospital:5,Cafe:6,Library:7,"Family Homes":8,Grocery:9,"City Hall":10,"Sports Club":11},b=buildingDefs[map[name]??0];return {point:new THREE.Vector3(b.x+(Math.random()-.5)*3.2,0,b.z+(Math.random()-.5)*3.2),place:name}}
  function addGiftProp(citizen,evt){if(citizen.prop)citizen.root.remove(citizen.prop);const prop=new THREE.Group();const type=String(evt.item||"").toLowerCase();let item;if(type.includes("book")||type.includes("exam")){item=new THREE.Mesh(new THREE.BoxGeometry(.62,.16,.82),mat(0x315d9c));item.position.set(.62,1.62,.28);prop.add(item);const pages=new THREE.Mesh(new THREE.BoxGeometry(.57,.08,.76),mat(0xf4e8c9));pages.position.set(.62,1.74,.28);prop.add(pages)}else if(type.includes("shop")||type.includes("stock")){item=new THREE.Mesh(new THREE.BoxGeometry(.68,.62,.55),mat(0xa36b3d));item.position.set(.65,1.55,.2);prop.add(item)}else if(type.includes("art")||type.includes("tool")){item=new THREE.Mesh(new THREE.CylinderGeometry(.07,.07,.9,8),mat(0xe0a34e));item.rotation.z=-.7;item.position.set(.65,1.68,.2);prop.add(item)}else{item=new THREE.Mesh(new THREE.CylinderGeometry(.28,.28,.72,12),mat(0x6b91b8));item.position.set(.65,1.5,.2);prop.add(item)}citizen.root.add(prop);citizen.prop=prop}
  function taskLabel(o,txt){if(o.taskText===txt)return;o.taskText=txt;if(o.taskSprite){o.root.remove(o.taskSprite);o.taskSprite.material.map?.dispose()}o.taskSprite=textSprite(txt.toUpperCase());o.taskSprite.scale.set(5.8,.88,1);o.taskSprite.position.set(0,5.55,0);o.root.add(o.taskSprite)}
  function syncCitizens(){const list=window.LIFEVERSE_STATE?.characters||[];for(let i=0;i<list.length;i++){const c=list[i];let obj=citizens.get(c.id);if(!obj){obj=makeCitizen(c,i);obj.root.position.set(-4+i*3,0,2+i*1.4);citizens.set(c.id,obj)}obj.label.material.map.dispose?.();obj.label.material.map=null;const label=textSprite(c.name,"NEEDS "+(c.needCoins||0)+" COINS");obj.root.remove(obj.label);obj.label=label;obj.label.position.y=4.5;obj.root.add(label);obj.badge.material.map.dispose?.();obj.badge.material.map=null;const badge=textSprite((c.activity||"LIFE").toUpperCase());badge.scale.set(4.8,.78,1);badge.position.y=-.05;obj.root.remove(obj.badge);obj.badge=badge;obj.root.add(badge);if(!obj.target){const goal=targetFor(c);obj.target=goal.point;obj.targetPlace=goal.place}if(c.lastGift&&obj.lastGiftAt!==c.lastGift.at){obj.lastGiftAt=c.lastGift.at;addGiftProp(obj,c.lastGift);const goal=targetFor(c);obj.target=goal.point;obj.targetPlace=goal.place;obj.task="gift-action";obj.taskUntil=performance.now()+18000}}}
@@ -390,7 +397,7 @@ try{
    else if(!window.LIFEVERSE_PAUSED){o.root.position.y=0;o.legs.forEach(a=>a.rotation.x=0);
     if(!o.taskUntil){o.task="arrived";o.taskUntil=now+6500+Math.random()*5000;o.decisionAt=o.taskUntil+1000}
     const phase=now*.004+i;o.arms[0].rotation.x=Math.sin(phase)*.16;o.arms[1].rotation.x=Math.sin(phase+1.2)*.16;
-    if(o.taskUntil&&now<o.taskUntil){const place=o.targetPlace||"Workshop";o.task=place==="School"?"studying":place==="Market"?"working at shop":place==="Park"?"training":place==="Home"?"resting":"making things";o.root.position.y=Math.sin(phase*1.7)*.025}
+    if(o.taskUntil&&now<o.taskUntil){const place=o.targetPlace||"Workshop";o.task=place==="School"?"studying":place==="Market"||place==="Grocery"?"working at shop":place==="Park"||place==="Sports Club"?"training":place==="Home"||place==="Family Homes"?"resting":place==="Hospital"?"getting care":place==="Cafe"||place==="City Hall"?"meeting people":place==="Library"?"studying":"making things";o.root.position.y=Math.sin(phase*1.7)*.025}
     else{o.taskUntil=0;o.task="thinking";const goal=targetFor(c);o.target=goal.point;o.targetPlace=goal.place;o.decisionAt=now+10000+Math.random()*10000}
    }
    if(o.task==="studying"||o.task==="working at shop"||o.task==="training"||o.task==="resting"||o.task==="making things"){taskLabel(o,o.task);const pulse=Math.sin(now*.006+i)*.22;if(o.task==="studying"){o.arms[0].rotation.x=-.5+pulse;o.arms[1].rotation.x=-.5-pulse}else if(o.task==="working at shop"||o.task==="making things"){o.arms[0].rotation.x=-.9+pulse;o.arms[1].rotation.x=-.35}else if(o.task==="training"){o.arms[0].rotation.x=-1.2+pulse;o.arms[1].rotation.x=-1.2-pulse}else{o.arms[0].rotation.x=.15;o.arms[1].rotation.x=.15}}else taskLabel(o,o.task||"walking");
@@ -400,7 +407,7 @@ try{
   renderer.render(scene,camera)
  }
  function resize(){fit()}window.addEventListener("resize",resize);fit();document.getElementById("threeHint")?.remove();const hint=document.createElement("div");hint.id="threeHint";hint.textContent="4D LIFE WORLD · DRAG TO ROTATE · PINCH TO ZOOM";document.body.appendChild(hint);setTimeout(()=>hint.remove(),7000);
- scene.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true}});window.LIFEVERSE_INTERACTIVE_LIFE_V3=true;window.LIFEVERSE_3D=true;window.LIFEVERSE_4D=true;window.LIFEVERSE_SMART_REALISM_V2=true;requestAnimationFrame(animate);
+ scene.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true}});window.LIFEVERSE_INTERACTIVE_LIFE_V3=true;window.LIFEVERSE_3D=true;window.LIFEVERSE_4D=true;window.LIFEVERSE_SMART_REALISM_V2=true;window.LIFEVERSE_CITY_DIRECTOR_V1=true;requestAnimationFrame(animate);
 }catch(err){console.error("LIFEVERSE 3D engine:",err);const note=document.createElement("div");note.id="threeHint";note.textContent="3D needs WebGL and an internet connection. Reload to retry.";document.body.appendChild(note)}
 </script>
 
