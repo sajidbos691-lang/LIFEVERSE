@@ -78,6 +78,16 @@ body>main>.layout,body>main>.layout>section,#world{position:absolute!important;i
 #giftToast{position:fixed;z-index:40;top:76px;left:50%;transform:translate(-50%,-15px);opacity:0;transition:all .3s ease;width:min(92vw,390px);text-align:center;background:linear-gradient(135deg,#5b2e9e,#153e5d);border:2px solid #ffe18b;border-radius:16px;padding:12px 16px;color:white;font-size:12px;line-height:1.7;box-shadow:0 10px 35px #0009;pointer-events:none}#giftToast.visible{opacity:1;transform:translate(-50%,0)}#giftToast strong{display:block;color:#ffe18b;font-size:22px;letter-spacing:1px}
 .worldframe:before{content:"🎁 EVERY GIFT ADDS COINS  →  PEOPLE WORK, LEARN & GROW";position:absolute;z-index:2;top:10px;right:10px;max-width:62%;text-align:center;background:#10243deF;border:1px solid #ffe18b;border-radius:12px;padding:8px 10px;color:#ffe18b;font-size:9px;font-weight:900;letter-spacing:.35px;pointer-events:none}
 @media(max-width:600px){.worldframe:before{top:60px;right:8px;max-width:55%;font-size:8px;padding:6px 7px}.worldframe:after{top:60px;left:8px}.game-hud{bottom:12px}.game-actions{bottom:12px}}
+
+/* FIX: keep the character directory off the live city screen */
+#world>.card:nth-child(2){display:none!important}
+#world>.card:first-child{z-index:1!important}
+#world .worldframe{z-index:1!important}
+#world .worldframe canvas{z-index:1!important}
+.game-hud,.game-actions{z-index:15!important}
+header{z-index:16!important}
+#giftToast{z-index:50!important}
+
 </style>
 </head>
 <body>
