@@ -279,17 +279,17 @@ try{
  renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.5));
  renderer.setSize(canvas.clientWidth||window.innerWidth,canvas.clientHeight||window.innerHeight,false);
  renderer.outputColorSpace=THREE.SRGBColorSpace;
- renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.15;
+ renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.15;renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
  const scene=new THREE.Scene();scene.background=new THREE.Color(0x9bc9e8);scene.fog=new THREE.Fog(0x9bc9e8,75,150);
  const camera=new THREE.OrthographicCamera(-22,22,49,-49,.1,250);
  let yaw=.45,tilt=.82,zoom=1;
  function placeCamera(){const dist=105;camera.position.set(Math.sin(yaw)*Math.cos(tilt)*dist,Math.sin(tilt)*dist,Math.cos(yaw)*Math.cos(tilt)*dist);camera.lookAt(0,0,0);camera.zoom=zoom;camera.updateProjectionMatrix()}
  function fit(){const w=Math.max(1,canvas.clientWidth),h=Math.max(1,canvas.clientHeight),aspect=w/h;const viewH=Math.max(68,42/aspect);camera.left=-viewH*aspect/2;camera.right=viewH*aspect/2;camera.top=viewH/2;camera.bottom=-viewH/2;camera.updateProjectionMatrix();renderer.setSize(w,h,false);placeCamera()}
  const hemi=new THREE.HemisphereLight(0xe8f6ff,0x59764c,2.1);scene.add(hemi);
- const sun=new THREE.DirectionalLight(0xfff1d6,2.5);sun.position.set(-35,65,28);scene.add(sun);
+ const sun=new THREE.DirectionalLight(0xfff1d6,2.5);sun.position.set(-35,65,28);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);sun.shadow.camera.left=-55;sun.shadow.camera.right=55;sun.shadow.camera.top=65;sun.shadow.camera.bottom=-65;sun.shadow.bias=-0.00025;scene.add(sun);
  const mat=(color,rough=.86)=>new THREE.MeshStandardMaterial({color,roughness:rough});
  const grass=mat(0x72ad69),road=mat(0x454e59),line=mat(0xf4d98a),sidewalk=mat(0xc5c8b8),wood=mat(0x79523a),leaf=mat(0x348454),leaf2=mat(0x4c9c5e),water=mat(0x3eafd0,.35);
- const ground=new THREE.Mesh(new THREE.PlaneGeometry(52,78),grass);ground.rotation.x=-Math.PI/2;ground.position.y=-.16;scene.add(ground);
+ const ground=new THREE.Mesh(new THREE.PlaneGeometry(52,78),grass);ground.rotation.x=-Math.PI/2;ground.position.y=-.16;ground.receiveShadow=true;scene.add(ground);
  function box(parent,x,y,z,w,h,d,material){const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),material);m.position.set(x,y,z);parent.add(m);return m}
  // Streets and sidewalks form a walkable neighborhood grid.
  box(scene,0,.015,0,52,.08,9,road);box(scene,0,.02,0,8,.09,78,road);
@@ -339,17 +339,30 @@ try{
   const body=new THREE.Mesh(new THREE.CapsuleGeometry(.48,.95,4,8),coat);body.position.y=1.55;root.add(body);
   const head=new THREE.Mesh(new THREE.SphereGeometry(.48,14,12),skin);head.position.y=2.65;root.add(head);
   const hairCap=new THREE.Mesh(new THREE.SphereGeometry(.49,12,8,0,Math.PI*2,0,Math.PI/2),hair);hairCap.position.y=2.82;root.add(hairCap);
-  const eyes=mat(0x20242a);for(const ex of [-.16,.16]){const eye=new THREE.Mesh(new THREE.SphereGeometry(.045,8,6),eyes);eye.position.set(ex,2.68,.43);root.add(eye)}
+  const eyes=mat(0x20242a);for(const ex of [-.16,.16]){const eye=new THREE.Mesh(new THREE.SphereGeometry(.045,8,6),eyes);eye.position.set(ex,2.68,.43);root.add(eye)}const nose=new THREE.Mesh(new THREE.SphereGeometry(.07,8,6),skin);nose.position.set(0,2.52,.47);root.add(nose);
   const arms=[],legs=[];
-  for(const side of [-1,1]){const arm=new THREE.Group();arm.position.set(side*.56,1.95,0);root.add(arm);const limb=new THREE.Mesh(new THREE.CapsuleGeometry(.14,.72,3,7),coat);limb.position.y=-.43;arm.add(limb);arms.push(arm);
-   const leg=new THREE.Group();leg.position.set(side*.23,.85,0);root.add(leg);const lower=new THREE.Mesh(new THREE.CapsuleGeometry(.16,.68,3,7),dark);lower.position.y=-.4;leg.add(lower);legs.push(leg)}
+  for(const side of [-1,1]){const arm=new THREE.Group();arm.position.set(side*.56,1.95,0);root.add(arm);const limb=new THREE.Mesh(new THREE.CapsuleGeometry(.14,.72,3,7),coat);limb.position.y=-.43;arm.add(limb);const hand=new THREE.Mesh(new THREE.SphereGeometry(.16,8,7),skin);hand.position.y=-.87;arm.add(hand);arms.push(arm);
+   const leg=new THREE.Group();leg.position.set(side*.23,.85,0);root.add(leg);const lower=new THREE.Mesh(new THREE.CapsuleGeometry(.16,.68,3,7),dark);lower.position.y=-.4;leg.add(lower);const shoe=new THREE.Mesh(new THREE.BoxGeometry(.34,.18,.52),mat(0x242b35));shoe.position.set(0,-.83,.12);leg.add(shoe);legs.push(leg)}
   const label=textSprite(c.name,"NEEDS "+(c.needCoins||0)+" COINS");label.position.y=4.5;root.add(label);
   const badge=textSprite((c.activity||"LIFE").toUpperCase());badge.scale.set(4.8,.78,1);badge.position.y=-.05;root.add(badge);
-  return {root,arms,legs,label,badge,id:c.id,phase:Math.random()*6.28,target:null,think:0,walk:0};
+  return {root,arms,legs,label,badge,id:c.id,phase:Math.random()*6.28,target:null,think:0,walk:0,task:"idle",taskUntil:0,decisionAt:0};
  }
- function targetFor(c){const map={School:0,Market:1,Home:2,Park:3,Workshop:4};const b=buildingDefs[map[c.activity]??(Math.abs(c.id||1)%5)];return new THREE.Vector3(b.x+(Math.random()-.5)*4,0,b.z+(Math.random()-.5)*4)}
+ function chooseCitizenGoal(c){
+ const type=String(c.type||"").toLowerCase(),need=String(c.need||"").toLowerCase();
+ if(c.lastGift&&c.lastGift.at>Date.now()-90000)return c.lastGift.place;
+ if(type.includes("student")||need.includes("book")||need.includes("study"))return "School";
+ if(type.includes("entrepreneur")||need.includes("business")||need.includes("shop"))return "Market";
+ if(type.includes("artist")||need.includes("art"))return "Workshop";
+ if(type.includes("athlete")||need.includes("fitness"))return "Park";
+ const hour=(new Date().getHours()+Math.floor((Date.now()/18000)%24))%24;
+ if(hour<7||hour>21)return "Home";
+ if(hour<11)return "School";
+ if(hour<17)return "Workshop";
+ return "Park";
+}
+ function targetFor(c){const name=chooseCitizenGoal(c),map={School:0,Market:1,Home:2,Park:3,Workshop:4},b=buildingDefs[map[name]??0];return {point:new THREE.Vector3(b.x+(Math.random()-.5)*3.2,0,b.z+(Math.random()-.5)*3.2),place:name}}
  function addGiftProp(citizen,evt){if(citizen.prop)citizen.root.remove(citizen.prop);const prop=new THREE.Group();const pack=new THREE.Mesh(new THREE.BoxGeometry(.72,.65,.42),mat(evt.place==="School"?0x4e75b8:evt.place==="Market"?0x9a6034:0x4b9a70));pack.position.set(.72,1.48,.1);prop.add(pack);const stripe=new THREE.Mesh(new THREE.BoxGeometry(.12,.68,.45),mat(0xffd36b));stripe.position.copy(pack.position);prop.add(stripe);citizen.root.add(prop);citizen.prop=prop}
- function syncCitizens(){const list=window.LIFEVERSE_STATE?.characters||[];for(let i=0;i<list.length;i++){const c=list[i];let obj=citizens.get(c.id);if(!obj){obj=makeCitizen(c,i);obj.root.position.set(-4+i*3,0,2+i*1.4);citizens.set(c.id,obj)}obj.label.material.map.dispose?.();obj.label.material.map=null;const label=textSprite(c.name,"NEEDS "+(c.needCoins||0)+" COINS");obj.root.remove(obj.label);obj.label=label;obj.label.position.y=4.5;obj.root.add(label);obj.badge.material.map.dispose?.();obj.badge.material.map=null;const badge=textSprite((c.activity||"LIFE").toUpperCase());badge.scale.set(4.8,.78,1);badge.position.y=-.05;obj.root.remove(obj.badge);obj.badge=badge;obj.root.add(badge);if(!obj.target)obj.target=targetFor(c);if(c.lastGift&&obj.lastGiftAt!==c.lastGift.at){obj.lastGiftAt=c.lastGift.at;addGiftProp(obj,c.lastGift)}}}
+ function syncCitizens(){const list=window.LIFEVERSE_STATE?.characters||[];for(let i=0;i<list.length;i++){const c=list[i];let obj=citizens.get(c.id);if(!obj){obj=makeCitizen(c,i);obj.root.position.set(-4+i*3,0,2+i*1.4);citizens.set(c.id,obj)}obj.label.material.map.dispose?.();obj.label.material.map=null;const label=textSprite(c.name,"NEEDS "+(c.needCoins||0)+" COINS");obj.root.remove(obj.label);obj.label=label;obj.label.position.y=4.5;obj.root.add(label);obj.badge.material.map.dispose?.();obj.badge.material.map=null;const badge=textSprite((c.activity||"LIFE").toUpperCase());badge.scale.set(4.8,.78,1);badge.position.y=-.05;obj.root.remove(obj.badge);obj.badge=badge;obj.root.add(badge);if(!obj.target){const goal=targetFor(c);obj.target=goal.point;obj.targetPlace=goal.place}if(c.lastGift&&obj.lastGiftAt!==c.lastGift.at){obj.lastGiftAt=c.lastGift.at;addGiftProp(obj,c.lastGift);const goal=targetFor(c);obj.target=goal.point;obj.targetPlace=goal.place;obj.task="gift-action";obj.taskUntil=performance.now()+18000}}}
  syncCitizens();
  // Pointer drag rotates the neighborhood; wheel/pinch zooms the camera.
  const pointers=new Map();let lastX=0,lastY=0,lastPinch=0;
@@ -365,16 +378,24 @@ try{
   clouds.forEach((c,i)=>{c.position.x+=dt*(.35+i*.04);if(c.position.x>32)c.position.x=-32});
   flyingCoins=flyingCoins.filter(o=>{o.t+=dt*1.05;const t=Math.min(1,o.t);o.mesh.position.set(o.start.x+(o.end.x-o.start.x)*t,o.start.y+(o.end.y-o.start.y)*t+Math.sin(t*Math.PI)*5,o.start.z+(o.end.z-o.start.z)*t);o.mesh.rotation.y+=dt*9;if(t>=1){scene.remove(o.mesh);return false}return true});
   const active=[...citizens.values()];
-  active.forEach((o,i)=>{const c=world.characters.find(v=>v.id===o.id);if(!c)return;if(!o.target||o.root.position.distanceTo(o.target)<1.2||now>o.think){o.target=targetFor(c);o.think=now+5000+Math.random()*7000}
-   const pos=o.root.position,dx=o.target.x-pos.x,dz=o.target.z-pos.z,dist=Math.hypot(dx,dz),moving=dist>.45&&!window.LIFEVERSE_PAUSED;
-   if(moving){const step=Math.min(dist,dt*(1.5+(i%3)*.18));pos.x+=dx/dist*step;pos.z+=dz/dist*step;o.root.rotation.y=Math.atan2(dx,dz);o.walk+=dt*9;const swing=Math.sin(o.walk)*.65;o.legs[0].rotation.x=swing;o.legs[1].rotation.x=-swing;o.arms[0].rotation.x=-swing*.65;o.arms[1].rotation.x=swing*.65;o.root.position.y=Math.abs(Math.sin(o.walk*2))*.07}else{o.legs.forEach(a=>a.rotation.x=0);o.arms.forEach(a=>a.rotation.x=0);o.root.position.y=0}
+  active.forEach((o,i)=>{
+   const c=world.characters.find(v=>v.id===o.id);if(!c)return;const pos=o.root.position;
+   if(!o.target||(!o.taskUntil&&now>o.decisionAt)){const goal=targetFor(c);o.target=goal.point;o.targetPlace=goal.place;o.task="walking";o.decisionAt=now+12000+Math.random()*9000}
+   const dx=o.target.x-pos.x,dz=o.target.z-pos.z,dist=Math.hypot(dx,dz),moving=dist>.62&&!window.LIFEVERSE_PAUSED;
+   if(moving){const step=Math.min(dist,dt*(1.15+(i%3)*.12));pos.x+=dx/dist*step;pos.z+=dz/dist*step;o.root.rotation.y=Math.atan2(dx,dz);o.walk+=dt*8.2;const swing=Math.sin(o.walk)*.58;o.legs[0].rotation.x=swing;o.legs[1].rotation.x=-swing;o.arms[0].rotation.x=-swing*.7;o.arms[1].rotation.x=swing*.7;o.root.position.y=Math.abs(Math.sin(o.walk*2))*.045;o.task="walking"}
+   else if(!window.LIFEVERSE_PAUSED){o.root.position.y=0;o.legs.forEach(a=>a.rotation.x=0);
+    if(!o.taskUntil){o.task="arrived";o.taskUntil=now+6500+Math.random()*5000;o.decisionAt=o.taskUntil+1000}
+    const phase=now*.004+i;o.arms[0].rotation.x=Math.sin(phase)*.16;o.arms[1].rotation.x=Math.sin(phase+1.2)*.16;
+    if(o.taskUntil&&now<o.taskUntil){const place=o.targetPlace||"Workshop";o.task=place==="School"?"studying":place==="Market"?"working at shop":place==="Park"?"training":place==="Home"?"resting":"making things";o.root.position.y=Math.sin(phase*1.7)*.025}
+    else{o.taskUntil=0;o.task="thinking";const goal=targetFor(c);o.target=goal.point;o.targetPlace=goal.place;o.decisionAt=now+10000+Math.random()*10000}
+   }
    o.phase+=dt;o.label.position.y=4.5+Math.sin(o.phase*2)*.08;
   });
   cars[0].position.x=Math.sin(now*.00012)*13-4;cars[1].position.x=Math.cos(now*.0001)*12+3;
   renderer.render(scene,camera)
  }
  function resize(){fit()}window.addEventListener("resize",resize);fit();document.getElementById("threeHint")?.remove();const hint=document.createElement("div");hint.id="threeHint";hint.textContent="4D LIFE WORLD · DRAG TO ROTATE · PINCH TO ZOOM";document.body.appendChild(hint);setTimeout(()=>hint.remove(),7000);
- window.LIFEVERSE_3D=true;window.LIFEVERSE_4D=true;requestAnimationFrame(animate);
+ scene.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true}});window.LIFEVERSE_3D=true;window.LIFEVERSE_4D=true;window.LIFEVERSE_SMART_REALISM_V2=true;requestAnimationFrame(animate);
 }catch(err){console.error("LIFEVERSE 3D engine:",err);const note=document.createElement("div");note.id="threeHint";note.textContent="3D needs WebGL and an internet connection. Reload to retry.";document.body.appendChild(note)}
 </script>
 
