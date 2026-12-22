@@ -88,6 +88,16 @@ body>main>.layout,body>main>.layout>section,#world{position:absolute!important;i
 header{z-index:16!important}
 #giftToast{z-index:50!important}
 
+
+/* REAL-TIME 3D CITY MODE */
+#city3d{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;display:block!important;z-index:3!important;touch-action:none!important;cursor:grab}
+#city3d:active{cursor:grabbing}
+#city{display:none!important}
+.worldframe:before{z-index:5!important;top:108px!important;content:"3D LIVING CITY  •  DRAG TO ROTATE  •  PINCH TO ZOOM"!important}
+.worldframe:after{z-index:5!important}
+#threeHint{position:fixed;z-index:15;top:145px;left:50%;transform:translateX(-50%);padding:7px 12px;border-radius:20px;background:#10243dcc;border:1px solid #ffffff45;color:#fff;font:11px system-ui;pointer-events:none;white-space:nowrap}
+@media(max-width:600px){.worldframe:before{top:106px!important;max-width:70%!important;font-size:8px!important}.worldframe:after{top:62px!important}#threeHint{top:145px;font-size:10px}}
+
 </style>
 </head>
 <body>
@@ -100,7 +110,7 @@ header{z-index:16!important}
 <section>
 <div class="section active" id="world">
 <div class="card"><div class="worldtop"><div><h2>🌆 LIFEVERSE CITY</h2><div class="sub"><span class="live">LIVE SIMULATION</span> · AUTONOMOUS AI · Characters choose their own actions</div></div><div class="worldtools"><button class="btn ghost tiny" id="pause">Ⅱ PAUSE</button><button class="btn ghost tiny" id="speed">SPEED 1×</button></div></div>
-<div class="worldframe"><canvas id="city" width="900" height="560" aria-label="Animated LIFEVERSE virtual city"></canvas></div><div class="worldlegend"><span>🏫 School</span><span>🏪 Market</span><span>🏠 Home</span><span>🌳 Park</span><span>🧑 Characters walk around</span></div><p class="sub">Watch the city: characters walk to destinations, spend time at locations and move on to their next activity. Autonomous on-device life simulation. Private goals stay hidden; current actions are visible.</p></div>
+<div class="worldframe"><canvas id="city3d" aria-label="Interactive three-dimensional LIFEVERSE city"></canvas><canvas id="city" width="900" height="560" aria-label="Animated LIFEVERSE virtual city"></canvas></div><div class="worldlegend"><span>🏫 School</span><span>🏪 Market</span><span>🏠 Home</span><span>🌳 Park</span><span>🧑 Characters walk around</span></div><p class="sub">Watch the city: characters walk to destinations, spend time at locations and move on to their next activity. Autonomous on-device life simulation. Private goals stay hidden; current actions are visible.</p></div>
 <div class="card"><h2>👥 PEOPLE IN THIS WORLD</h2><div id="worldPeople" class="people"></div></div></div>
 <div class="section" id="people"><div class="card"><h2>All characters and their lives</h2><div class="sub">See each character’s age, role, needs, progress and current activity.</div><div id="allPeople" class="people" style="margin-top:12px"></div></div></div>
 <div class="section" id="admin"><div class="card"><h2>🎁 RECORD A VIEWER GIFT</h2><div class="line"><span>Host wallet</span><b style="color:var(--gold)">∞ UNLIMITED COINS</b></div><div class="line"><span>Gift Coins recorded</span><b id="giftTotal">0</b></div><div class="sub">Record each viewer gift manually. Your Host wallet is unlimited; the gift total is tracked separately for your LIVE record.</div><label>Gift type</label><select id="gift"><option>TikTok Gift — Manual</option><option>Rose 🌹</option><option>Heart ❤️</option><option>Galaxy 🌌</option><option>Lion 🦁</option><option>Other Gift</option></select><label>Gift sender username</label><input id="sender" placeholder="@username"><label>Coins to add</label><input id="amount" type="number" min="1" value="100"><div class="actions"><button class="btn green" id="addGift">+ ADD COINS</button></div><div class="notice">This is one local Host/Admin account with unlimited in-game Coins. Enter the viewer gift amount to keep a record; TikTok gifts are not detected automatically and no real-money conversion is performed.</div></div>
@@ -116,7 +126,7 @@ header{z-index:16!important}
 <script>
 const starter=[{id:1,name:"Ali",age:18,type:"Student",emoji:"🧑‍🎓",coins:0,level:1,progress:18,need:"School fees",needCoins:100,status:"Walking to school",activity:"School",x:0,y:0,home:0,skill:22},{id:2,name:"Ahmed",age:24,type:"Entrepreneur",emoji:"🧑‍💼",coins:0,level:1,progress:12,need:"Start a business",needCoins:250,status:"Walking to the market",activity:"Market",x:0,y:0,home:1,skill:28},{id:3,name:"Sara",age:20,type:"Artist",emoji:"👩‍🎨",coins:0,level:1,progress:35,need:"Art supplies",needCoins:80,status:"Creating in the park",activity:"Park",x:0,y:0,home:2,skill:35}];
 const places=[{name:"School",x:150,y:145,emoji:"🏫",color:"#e9b96b"},{name:"Market",x:675,y:145,emoji:"🏪",color:"#e58b75"},{name:"Home",x:150,y:410,emoji:"🏠",color:"#d9a4d0"},{name:"Park",x:675,y:410,emoji:"🌳",color:"#78bd80"},{name:"Workshop",x:420,y:280,emoji:"🛠️",color:"#9caec7"}];
-let state=loadState(),paused=false,speed=1,simClock=0,lastTick=0;
+let state=loadState(),paused=false,speed=1,simClock=0,lastTick=0;Object.defineProperty(window,"LIFEVERSE_STATE",{configurable:true,get:()=>state});
 function loadState(){try{let s=JSON.parse(localStorage.getItem("lifeverse_world_v2"));if(s&&Array.isArray(s.characters)){s.unlimitedHost=true;s.giftTotal=s.giftTotal||0;s.giftCount=s.giftCount||0;s.supported=s.supported||0;return s}}catch(e){}return{unlimitedHost:true,giftTotal:0,giftCount:0,supported:0,coins:1000,day:1,characters:starter.map((c,i)=>({...c,x:places[i].x+35,y:places[i].y+70})),logs:["DAY 1: LIFEVERSE city was founded.","Ali, Ahmed and Sara started their new lives."]}}
 function persist(){localStorage.setItem("lifeverse_world_v2",JSON.stringify(state))}
 function esc(v){return String(v).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
@@ -250,4 +260,101 @@ function tick(){if(!paused){simClock+=speed;state.characters.forEach((c,i)=>{if(
 state.characters.forEach((c,i)=>{if(!Number.isFinite(c.x)){c.x=90+i*75;c.y=330}if(!c.activity)c.activity="Home";if(!c.tx)c.tx=c.x;if(!c.ty)c.ty=c.y;if(!c.skill)c.skill=10});
 render();persist();requestAnimationFrame(tick);
 </script>
+
+<script type="module">
+try{
+ const THREE=await import("https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js");
+ const canvas=document.getElementById("city3d");
+ const renderer=new THREE.WebGLRenderer({canvas,antialias:true,alpha:false,powerPreference:"high-performance"});
+ renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.5));
+ renderer.setSize(canvas.clientWidth||window.innerWidth,canvas.clientHeight||window.innerHeight,false);
+ renderer.outputColorSpace=THREE.SRGBColorSpace;
+ renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.15;
+ const scene=new THREE.Scene();scene.background=new THREE.Color(0x9bc9e8);scene.fog=new THREE.Fog(0x9bc9e8,75,150);
+ const camera=new THREE.OrthographicCamera(-22,22,49,-49,.1,250);
+ let yaw=.45,tilt=.82,zoom=1;
+ function placeCamera(){const dist=105;camera.position.set(Math.sin(yaw)*Math.cos(tilt)*dist,Math.sin(tilt)*dist,Math.cos(yaw)*Math.cos(tilt)*dist);camera.lookAt(0,0,0);camera.zoom=zoom;camera.updateProjectionMatrix()}
+ function fit(){const w=Math.max(1,canvas.clientWidth),h=Math.max(1,canvas.clientHeight),aspect=w/h;const viewH=Math.max(68,42/aspect);camera.left=-viewH*aspect/2;camera.right=viewH*aspect/2;camera.top=viewH/2;camera.bottom=-viewH/2;camera.updateProjectionMatrix();renderer.setSize(w,h,false);placeCamera()}
+ const hemi=new THREE.HemisphereLight(0xe8f6ff,0x59764c,2.1);scene.add(hemi);
+ const sun=new THREE.DirectionalLight(0xfff1d6,2.5);sun.position.set(-35,65,28);scene.add(sun);
+ const mat=(color,rough=.86)=>new THREE.MeshStandardMaterial({color,roughness:rough});
+ const grass=mat(0x72ad69),road=mat(0x454e59),line=mat(0xf4d98a),sidewalk=mat(0xc5c8b8),wood=mat(0x79523a),leaf=mat(0x348454),leaf2=mat(0x4c9c5e),water=mat(0x3eafd0,.35);
+ const ground=new THREE.Mesh(new THREE.PlaneGeometry(52,78),grass);ground.rotation.x=-Math.PI/2;ground.position.y=-.16;scene.add(ground);
+ function box(parent,x,y,z,w,h,d,material){const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),material);m.position.set(x,y,z);parent.add(m);return m}
+ // Streets and sidewalks form a walkable neighborhood grid.
+ box(scene,0,.015,0,52,.08,9,road);box(scene,0,.02,0,8,.09,78,road);
+ box(scene,0,.07,-5.1,52,.13,1.1,sidewalk);box(scene,0,.07,5.1,52,.13,1.1,sidewalk);
+ box(scene,-4.7,.07,0,1.1,.13,78,sidewalk);box(scene,4.7,.07,0,1.1,.13,78,sidewalk);
+ for(let x=-24;x<25;x+=6)box(scene,x,.075,0,2.5,.025,.13,line);
+ for(let z=-36;z<38;z+=6)box(scene,0,.08,z,.13,.025,2.5,line);
+ // Decorative plaza and little pond.
+ const plaza=box(scene,0,.025,20,18,.12,10,sidewalk);plaza.position.y=.02;
+ const pond=new THREE.Mesh(new THREE.CylinderGeometry(4.2,4.2,.22,40),water);pond.position.set(17,.12,29);scene.add(pond);
+ function textSprite(text,sub=""){const c=document.createElement("canvas");c.width=512;c.height=sub?128:80;const g=c.getContext("2d");g.fillStyle="rgba(12,28,48,.92)";g.beginPath();g.roundRect(5,5,502,c.height-10,18);g.fill();g.strokeStyle="rgba(255,255,255,.8)";g.lineWidth=4;g.stroke();g.fillStyle="#fff";g.textAlign="center";g.font="bold 34px system-ui";g.fillText(text,256,sub?52:51);if(sub){g.fillStyle="#ffe5a3";g.font="bold 25px system-ui";g.fillText(sub,256,96)}const tex=new THREE.CanvasTexture(c);tex.colorSpace=THREE.SRGBColorSpace;const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:tex,transparent:true,depthTest:false}));sp.scale.set(sub?8.3:6.2,sub?2.08:1.0,1);sp.renderOrder=20;return sp}
+ const buildingDefs=[
+  {name:"SCHOOL",x:-15,z:-22,color:0xe5bd72,roof:0x9b563e,icon:"📚",need:"STUDY"},
+  {name:"MARKET",x:15,z:-22,color:0xe58c75,roof:0x9c5145,icon:"🛒",need:"WORK"},
+  {name:"HOMES",x:-15,z:12,color:0xd7a0c8,roof:0x674d83,icon:"🏠",need:"REST"},
+  {name:"PARK",x:15,z:12,color:0x8bc783,roof:0x34784c,icon:"🌳",need:"TRAIN"},
+  {name:"WORKSHOP",x:0,z:30,color:0x9eafc8,roof:0x50627f,icon:"⚒",need:"SKILLS"}
+ ];
+ const buildings=[];
+ for(const d of buildingDefs){
+  const group=new THREE.Group();group.position.set(d.x,0,d.z);scene.add(group);
+  box(group,0,2.7,0,10,5.4,8,mat(d.color));
+  const roof=new THREE.Mesh(new THREE.ConeGeometry(7.4,4,4),mat(d.roof));roof.position.y=7.2;roof.rotation.y=Math.PI/4;group.add(roof);
+  box(group,0,1.45,4.06,1.7,2.9,.18,wood);
+  for(const wx of [-3.25,3.25]){box(group,wx,3.45,4.12,2,1.65,.18,mat(0x9de0ef,.3));box(group,wx,3.45,4.23,.09,1.8,.08,mat(0xffffff));}
+  const sign=textSprite(d.name,d.need+" · NEEDS COINS");sign.position.set(0,10.1,0);group.add(sign);
+  buildings.push({data:d,group});
+ }
+ // Low-poly trees, shrubs, lamps and parked cars make the city feel inhabited.
+ for(let i=0;i<32;i++){const x=-23+(i*17%47),z=-35+(i*23%69);if(Math.abs(x)<7||buildingDefs.some(b=>Math.abs(x-b.x)<7&&Math.abs(z-b.z)<7))continue;const t=new THREE.Group();t.position.set(x,0,z);scene.add(t);box(t,0,1,0,.45,2,.45,wood);const crown=new THREE.Mesh(new THREE.IcosahedronGeometry(1.55,1),i%2?leaf:leaf2);crown.position.y=2.7;t.add(crown);const crown2=new THREE.Mesh(new THREE.IcosahedronGeometry(1.05,1),leaf2);crown2.position.set(.55,3.2,.15);t.add(crown2)}
+ for(let z=-30;z<=30;z+=15){box(scene,-5.5,2.2,z,.16,4.4,.16,mat(0x46515c));const bulb=new THREE.Mesh(new THREE.SphereGeometry(.35,10,8),mat(0xffe8a1));bulb.position.set(-5.5,4.3,z);scene.add(bulb)}
+ function makeCar(x,z,color){const g=new THREE.Group();g.position.set(x,.35,z);scene.add(g);box(g,0,.55,0,3.8,1,1.8,mat(color));box(g,0,1.25,-.05,2.1,.8,1.55,mat(0x9bd5e8,.35));for(const wx of [-1.2,1.2])for(const wz of [-.98,.98]){const w=new THREE.Mesh(new THREE.CylinderGeometry(.38,.38,.22,12),mat(0x202631));w.rotation.z=Math.PI/2;w.position.set(wx,.22,wz);g.add(w)}return g}
+ const cars=[makeCar(-17,-1,0xd9564c),makeCar(18,2,0x3979c9)];
+ // Human-like stylized 3D citizens with articulated limbs and floating labels.
+ const citizens=new Map();
+ const skinMats=[mat(0xf0c29b),mat(0xc98f68),mat(0x9d684c)];
+ const coats=[0x3e69bd,0xb95b47,0x8557b5,0x218b7a,0xc18b38,0x3b819a];
+ function makeCitizen(c,i){
+  const root=new THREE.Group();scene.add(root);
+  const coat=mat(coats[i%coats.length]),skin=skinMats[i%skinMats.length],dark=mat(0x273344),hair=mat(i%2?0x30231e:0x4a3427);
+  const body=new THREE.Mesh(new THREE.CapsuleGeometry(.48,.95,4,8),coat);body.position.y=1.55;root.add(body);
+  const head=new THREE.Mesh(new THREE.SphereGeometry(.48,14,12),skin);head.position.y=2.65;root.add(head);
+  const hairCap=new THREE.Mesh(new THREE.SphereGeometry(.49,12,8,0,Math.PI*2,0,Math.PI/2),hair);hairCap.position.y=2.82;root.add(hairCap);
+  const eyes=mat(0x20242a);for(const ex of [-.16,.16]){const eye=new THREE.Mesh(new THREE.SphereGeometry(.045,8,6),eyes);eye.position.set(ex,2.68,.43);root.add(eye)}
+  const arms=[],legs=[];
+  for(const side of [-1,1]){const arm=new THREE.Group();arm.position.set(side*.56,1.95,0);root.add(arm);const limb=new THREE.Mesh(new THREE.CapsuleGeometry(.14,.72,3,7),coat);limb.position.y=-.43;arm.add(limb);arms.push(arm);
+   const leg=new THREE.Group();leg.position.set(side*.23,.85,0);root.add(leg);const lower=new THREE.Mesh(new THREE.CapsuleGeometry(.16,.68,3,7),dark);lower.position.y=-.4;leg.add(lower);legs.push(leg)}
+  const label=textSprite(c.name,"NEEDS "+(c.needCoins||0)+" COINS");label.position.y=4.5;root.add(label);
+  const badge=textSprite((c.activity||"LIFE").toUpperCase());badge.scale.set(4.8,.78,1);badge.position.y=-.05;root.add(badge);
+  return {root,arms,legs,label,badge,id:c.id,phase:Math.random()*6.28,target:null,think:0,walk:0};
+ }
+ function targetFor(c){const map={School:0,Market:1,Home:2,Park:3,Workshop:4};const b=buildingDefs[map[c.activity]??(Math.abs(c.id||1)%5)];return new THREE.Vector3(b.x+(Math.random()-.5)*4,0,b.z+(Math.random()-.5)*4)}
+ function syncCitizens(){const list=window.LIFEVERSE_STATE?.characters||[];for(let i=0;i<list.length;i++){const c=list[i];let obj=citizens.get(c.id);if(!obj){obj=makeCitizen(c,i);obj.root.position.set(-4+i*3,0,2+i*1.4);citizens.set(c.id,obj)}obj.label.material.map.dispose?.();obj.label.material.map=null;const label=textSprite(c.name,"NEEDS "+(c.needCoins||0)+" COINS");obj.root.remove(obj.label);obj.label=label;obj.label.position.y=4.5;obj.root.add(label);obj.badge.material.map.dispose?.();obj.badge.material.map=null;const badge=textSprite((c.activity||"LIFE").toUpperCase());badge.scale.set(4.8,.78,1);badge.position.y=-.05;obj.root.remove(obj.badge);obj.badge=badge;obj.root.add(badge);if(!obj.target)obj.target=targetFor(c)}}
+ syncCitizens();
+ // Pointer drag rotates the neighborhood; wheel/pinch zooms the camera.
+ const pointers=new Map();let lastX=0,lastY=0,lastPinch=0;
+ canvas.addEventListener("pointerdown",e=>{canvas.setPointerCapture(e.pointerId);pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});lastX=e.clientX;lastY=e.clientY;lastPinch=0});
+ canvas.addEventListener("pointermove",e=>{if(!pointers.has(e.pointerId))return;const p=pointers.get(e.pointerId);if(pointers.size===1){yaw-=(e.clientX-lastX)*.008;tilt=Math.max(.48,Math.min(1.25,tilt+(e.clientY-lastY)*.006));placeCamera()}else if(pointers.size===2){const a=[...pointers.values()];const d=Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y);if(lastPinch)zoom=Math.max(.72,Math.min(2.2,zoom*d/lastPinch));lastPinch=d;placeCamera()}lastX=e.clientX;lastY=e.clientY;p.x=e.clientX;p.y=e.clientY});
+ canvas.addEventListener("pointerup",e=>{pointers.delete(e.pointerId);lastPinch=0});canvas.addEventListener("pointercancel",e=>pointers.delete(e.pointerId));
+ canvas.addEventListener("wheel",e=>{e.preventDefault();zoom=Math.max(.72,Math.min(2.2,zoom*(e.deltaY>0?.92:1.08)));placeCamera()},{passive:false});
+ let lastSync=0,lastTime=0;
+ function animate(now){requestAnimationFrame(animate);const dt=Math.min(.05,(now-lastTime)/1000||.016);lastTime=now;const world=window.LIFEVERSE_STATE;if(!world)return;
+  if(now-lastSync>800){syncCitizens();lastSync=now}
+  const active=[...citizens.values()];
+  active.forEach((o,i)=>{const c=world.characters.find(v=>v.id===o.id);if(!c)return;if(!o.target||o.root.position.distanceTo(o.target)<1.2||now>o.think){o.target=targetFor(c);o.think=now+5000+Math.random()*7000}
+   const pos=o.root.position,dx=o.target.x-pos.x,dz=o.target.z-pos.z,dist=Math.hypot(dx,dz),moving=dist>.45&&!window.LIFEVERSE_PAUSED;
+   if(moving){const step=Math.min(dist,dt*(1.5+(i%3)*.18));pos.x+=dx/dist*step;pos.z+=dz/dist*step;o.root.rotation.y=Math.atan2(dx,dz);o.walk+=dt*9;const swing=Math.sin(o.walk)*.65;o.legs[0].rotation.x=swing;o.legs[1].rotation.x=-swing;o.arms[0].rotation.x=-swing*.65;o.arms[1].rotation.x=swing*.65;o.root.position.y=Math.abs(Math.sin(o.walk*2))*.07}else{o.legs.forEach(a=>a.rotation.x=0);o.arms.forEach(a=>a.rotation.x=0);o.root.position.y=0}
+   o.phase+=dt;o.label.position.y=4.5+Math.sin(o.phase*2)*.08;
+  });
+  cars[0].position.x=Math.sin(now*.00012)*13-4;cars[1].position.x=Math.cos(now*.0001)*12+3;
+  renderer.render(scene,camera)
+ }
+ function resize(){fit()}window.addEventListener("resize",resize);fit();document.getElementById("threeHint")?.remove();const hint=document.createElement("div");hint.id="threeHint";hint.textContent="3D CITY · DRAG TO ROTATE · PINCH TO ZOOM";document.body.appendChild(hint);setTimeout(()=>hint.remove(),7000);
+ window.LIFEVERSE_3D=true;requestAnimationFrame(animate);
+}catch(err){console.error("LIFEVERSE 3D engine:",err);const note=document.createElement("div");note.id="threeHint";note.textContent="3D needs WebGL and an internet connection. Reload to retry.";document.body.appendChild(note)}
+</script>
+
 </body></html>
