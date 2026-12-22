@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="ur" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#10152b">
+<title>LIFEVERSE — Virtual Life World</title>
+<style>
+:root{--bg:#0b1020;--panel:#151d35;--panel2:#1d2947;--text:#f5f7ff;--muted:#aab5d1;--accent:#8b7cff;--green:#39d98a;--gold:#ffc857;--red:#ff7185}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 85% 0,#26366a 0,transparent 34%),var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",sans-serif}
+header{padding:22px 16px 16px;max-width:1050px;margin:auto;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.logo{font-weight:900;font-size:25px;letter-spacing:1px}.logo span{color:var(--accent)}.sub{color:var(--muted);font-size:12px;margin-top:3px}
+.pill{border:1px solid #405078;background:#182442;border-radius:999px;padding:8px 12px;font-size:12px;color:#dce4ff}
+main{max-width:1050px;margin:auto;padding:0 14px 40px}.hero{background:linear-gradient(120deg,#28245d,#153e55);border:1px solid #4a4d89;border-radius:22px;padding:22px;margin-bottom:16px;position:relative;overflow:hidden}
+.hero h1{margin:0 0 8px;font-size:25px}.hero p{margin:0;color:#d4ddf8;line-height:1.6;font-size:14px}.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:18px}.stat{background:#0c173b99;border:1px solid #ffffff20;border-radius:14px;padding:12px}.stat b{display:block;font-size:21px}.stat small{color:#c5cdec}
+.grid{display:grid;grid-template-columns:1.2fr .8fr;gap:14px}.card{background:var(--panel);border:1px solid #293657;border-radius:18px;padding:16px;margin-bottom:14px}.card h2{font-size:17px;margin:0 0 13px}.muted{color:var(--muted)}.tiny{font-size:11px;color:var(--muted)}
+.characters{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px}.character{background:var(--panel2);border:1px solid #344568;border-radius:15px;padding:13px}.avatar{font-size:35px}.c-top{display:flex;align-items:center;gap:10px}.c-top h3{margin:0;font-size:16px}.tag{font-size:11px;color:#c8c2ff;background:#3a326c;padding:4px 8px;border-radius:20px;display:inline-block;margin-top:5px}.bar{height:8px;background:#0d1530;border-radius:10px;overflow:hidden;margin:7px 0}.bar i{height:100%;display:block;background:linear-gradient(90deg,#8b7cff,#39d98a);border-radius:10px}.need{display:flex;justify-content:space-between;gap:8px;margin:8px 0;font-size:13px}.btn{border:0;border-radius:11px;padding:10px 13px;font-weight:750;background:var(--accent);color:white;cursor:pointer}.btn:hover{filter:brightness(1.1)}.btn.green{background:#16885a}.btn.gold{background:#a66c10}.btn.ghost{background:#263453;border:1px solid #3a4c70}.btn.red{background:#9c3449}.btn.small{font-size:12px;padding:7px 10px}.actions{display:flex;gap:7px;flex-wrap:wrap;margin-top:10px}
+label{display:block;font-size:12px;color:var(--muted);margin:10px 0 5px}input,select{width:100%;background:#0d1530;border:1px solid #35476b;border-radius:10px;color:white;padding:11px;font:inherit;outline:none}input:focus,select:focus{border-color:var(--accent)}.formrow{display:grid;grid-template-columns:1fr 1fr;gap:9px}.notice{border:1px solid #6a5730;background:#3a2d16;color:#ffe4a3;border-radius:12px;padding:11px;font-size:12px;line-height:1.5;margin-top:10px}.log{font-size:12px;color:#cbd5ef;border-bottom:1px solid #293657;padding:8px 0}.log:last-child{border:0}.empty{color:var(--muted);font-size:13px;padding:12px 0}.footer{text-align:center;color:#7785a8;font-size:11px;padding:10px}
+@media(max-width:720px){.grid{grid-template-columns:1fr}.stats{grid-template-columns:repeat(3,1fr)}.stat b{font-size:18px}.hero h1{font-size:22px}}
+</style>
+</head>
+<body>
+<header>
+ <div><div class="logo">LIFE<span>VERSE</span></div><div class="sub">YOUR GIFT. THEIR LIFE. THEIR FUTURE.</div></div>
+ <div class="pill">👑 Admin Mode · صرف آپ کے کنٹرول میں</div>
+</header>
+<main>
+<section class="hero">
+ <h1>ایک دنیا، ہزاروں ممکنہ زندگیاں</h1>
+ <p>کردار اپنی ضروریات بتاتے ہیں۔ آپ Coins دیتے ہیں، پھر ان کی محنت، فیصلے اور حالات ان کا مستقبل بناتے ہیں۔</p>
+ <div class="stats">
+  <div class="stat"><b id="totalCoins">1,000</b><small>آپ کے Coins</small></div>
+  <div class="stat"><b id="charCount">3</b><small>کردار</small></div>
+  <div class="stat"><b id="worldLevel">1</b><small>دنیا کا لیول</small></div>
+ </div>
+</section>
+<div class="grid">
+ <section>
+  <div class="card">
+   <h2>🌍 آپ کے کردار</h2>
+   <div id="characters" class="characters"></div>
+  </div>
+  <div class="card">
+   <h2>📜 دنیا میں حالیہ واقعات</h2>
+   <div id="activity"></div>
+  </div>
+ </section>
+ <aside>
+  <div class="card">
+   <h2>➕ Coins شامل کریں</h2>
+   <label>TikTok Gift / ذریعہ</label>
+   <select id="gift"><option>Manual TikTok Gift</option><option>Rose 🌹</option><option>Heart ❤️</option><option>Galaxy 🌌</option><option>Lion 🦁</option><option>Other Gift</option></select>
+   <label>Gift بھیجنے والے کا نام (اختیاری)</label><input id="sender" placeholder="@username">
+   <label>کتنے گیم Coins شامل کرنے ہیں؟</label><input id="addAmount" type="number" min="1" value="100">
+   <div class="actions"><button class="btn green" onclick="addCoins()">Coins شامل کریں</button></div>
+   <div class="notice">یہ ابتدائی ورژن دستی Admin entry استعمال کرتا ہے۔ TikTok Gifts خودکار طور پر پڑھنے یا TikTok سے ادائیگی وصول کرنے کا فیچر ابھی منسلک نہیں ہے۔</div>
+  </div>
+  <div class="card">
+   <h2>🧑‍🚀 نیا کردار بنائیں</h2>
+   <label>کردار کا نام</label><input id="newName" placeholder="مثلاً احمد">
+   <div class="formrow">
+    <div><label>عمر</label><input id="newAge" type="number" min="1" max="100" value="18"></div>
+    <div><label>ابتدائی کردار</label><select id="newType"><option>طالب علم</option><option>کاروباری</option><option>محنت کش</option><option>فنکار</option><option>کھلاڑی</option></select></div>
+   </div>
+   <div class="actions"><button class="btn" onclick="createCharacter()">کردار بنائیں · 100 Coins</button></div>
+  </div>
+  <div class="card">
+   <h2>⚙️ دنیا کے کنٹرول</h2>
+   <div class="actions"><button class="btn ghost" onclick="advanceDay()">ایک دن آگے بڑھائیں</button><button class="btn ghost" onclick="saveData()">محفوظ کریں</button><button class="btn red small" onclick="resetDemo()">Demo Reset</button></div>
+   <p class="tiny">کرداروں کی ترقی ابھی سادہ simulation rules سے چلتی ہے۔ مستقبل میں اسے AI سے جوڑا جا سکتا ہے۔</p>
+  </div>
+ </aside>
+</div>
+<div class="footer">LIFEVERSE Prototype · ڈیٹا اسی براؤزر میں محفوظ ہوتا ہے</div>
+</main>
+<script>
+const starter=[
+{id:1,name:"علی",age:18,type:"طالب علم",emoji:"🧑‍🎓",coins:0,level:1,progress:25,need:"تعلیمی فیس",needCoins:100,goal:"تعلیم مکمل کرنا",status:"تعلیم حاصل کر رہا ہے",history:[]},
+{id:2,name:"احمد",age:24,type:"کاروباری",emoji:"🧑‍💼",coins:0,level:1,progress:15,need:"کاروبار شروع کرنا",needCoins:250,goal:"اپنا کاروبار بنانا",status:"کاروبار کا منصوبہ بنا رہا ہے",history:[]},
+{id:3,name:"سارہ",age:20,type:"فنکار",emoji:"👩‍🎨",coins:0,level:1,progress:40,need:"آرٹ کا سامان",needCoins:80,goal:"مشہور فنکار بننا",status:"اپنی مہارت بہتر بنا رہی ہے",history:[]}
+];
+let state=load();
+function load(){try{let s=JSON.parse(localStorage.getItem("lifeverse_v1"));if(s&&Array.isArray(s.characters))return s}catch(e){}return {coins:1000,day:1,worldLevel:1,characters:starter,logs:["دن 1: LIFEVERSE دنیا قائم ہوئی۔"]}}
+function saveData(){localStorage.setItem("lifeverse_v1",JSON.stringify(state));render();toast("ڈیٹا محفوظ ہوگیا۔")}
+function fmt(n){return Number(n).toLocaleString("en-US")}
+function toast(msg){alert(msg)}
+function log(msg){state.logs.unshift("دن "+state.day+": "+msg);state.logs=state.logs.slice(0,25)}
+function render(){
+ document.getElementById("totalCoins").textContent=fmt(state.coins);
+ document.getElementById("charCount").textContent=state.characters.length;
+ document.getElementById("worldLevel").textContent=state.worldLevel;
+ document.getElementById("activity").innerHTML=state.logs.map(x=>`<div class="log">${esc(x)}</div>`).join("")||'<div class="empty">ابھی کوئی واقعہ نہیں۔</div>';
+ document.getElementById("characters").innerHTML=state.characters.map(c=>`<div class="character">
+ <div class="c-top"><div class="avatar">${c.emoji}</div><div><h3>${esc(c.name)}</h3><span class="tag">${esc(c.type)} · عمر ${c.age}</span></div></div>
+ <p class="tiny">${esc(c.status)} · لیول ${c.level}</p>
+ <div class="need"><span>ترقی</span><b>${c.progress}%</b></div><div class="bar"><i style="width:${c.progress}%"></i></div>
+ <div class="need"><span>ضرورت: ${esc(c.need)}</span><b>${fmt(c.needCoins)} Coins</b></div>
+ <div class="need"><span>کردار کے Coins</span><b>${fmt(c.coins)}</b></div>
+ <div class="actions"><button class="btn green small" onclick="support(${c.id})">مدد / Coins دیں</button><button class="btn ghost small" onclick="details(${c.id})">تفصیل</button></div>
+ </div>`).join("");
+}
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function addCoins(){let n=Number(document.getElementById("addAmount").value);if(!Number.isInteger(n)||n<=0)return toast("درست Coins درج کریں۔");let g=document.getElementById("gift").value;let sender=document.getElementById("sender").value.trim();state.coins+=n;log(`${g} کے ذریعے ${sender?sender+" نے ":""}${n} Coins شامل کیے (دستی اندراج)۔`);saveData()}
+function support(id){let c=state.characters.find(x=>x.id===id);let raw=prompt(`${c.name} کی ضرورت "${c.need}" ہے۔ کتنے Coins دینا چاہتے ہیں؟`,String(c.needCoins));if(raw===null)return;let n=Number(raw);if(!Number.isInteger(n)||n<=0)return toast("درست رقم درج کریں۔");if(n>state.coins)return toast("آپ کے پاس اتنے Coins نہیں ہیں۔");state.coins-=n;c.coins+=n;let used=Math.min(n,c.needCoins);c.needCoins-=used;c.progress=Math.min(100,c.progress+Math.max(3,Math.round(used/Math.max(1,c.needCoins+used)*25)));if(c.needCoins===0){c.status="ایک ضرورت پوری ہوگئی؛ اگلا قدم طے کر رہا ہے";c.need=nextNeed(c);c.needCoins=nextCost(c);log(`${c.name} نے "${c.goal}" کے سفر میں ایک اہم ضرورت پوری کرلی۔`)}else{log(`${c.name} کو ${n} Coins کی مدد ملی۔`)}saveData()}
+function nextNeed(c){let choices={"طالب علم":["امتحانی فیس","لیپ ٹاپ","اعلیٰ تعلیم"],"کاروباری":["دکان کا کرایہ","سامان خریدنا","کاروبار کی تشہیر"],"محنت کش":["نئے اوزار","تربیتی کورس","رہائش"],"فنکار":["نیا سازوسامان","تربیت","کام کی جگہ"],"کھلاڑی":["ٹریننگ فیس","کھیل کا سامان","مقابلے کی فیس"]};let a=choices[c.type]||["نئی مہارت","اگلا منصوبہ"];return a[Math.floor(Math.random()*a.length)]}
+function nextCost(c){return 100+Math.floor(Math.random()*250)}
+function createCharacter(){let name=document.getElementById("newName").value.trim();let age=Number(document.getElementById("newAge").value);let type=document.getElementById("newType").value;if(!name)return toast("کردار کا نام لکھیں۔");if(age<1||age>100)return toast("عمر 1 سے 100 کے درمیان رکھیں۔");if(state.coins<100)return toast("نیا کردار بنانے کے لیے 100 Coins درکار ہیں۔");let emojis={"طالب علم":"🧑‍🎓","کاروباری":"🧑‍💼","محنت کش":"🧑‍🔧","فنکار":"🎨","کھلاڑی":"🏃"};state.coins-=100;state.characters.push({id:Date.now(),name,age,type,emoji:emojis[type],coins:0,level:1,progress:0,need:type==="طالب علم"?"تعلیمی فیس":type==="کاروباری"?"کاروبار شروع کرنا":"ابتدائی سامان",needCoins:100,goal:"اپنی زندگی میں ترقی کرنا",status:"اپنا سفر شروع کر رہا ہے",history:[]});log(`نیا کردار ${name} دنیا میں آیا۔`);document.getElementById("newName").value="";saveData()}
+function advanceDay(){state.day++;state.characters.forEach(c=>{c.age+=state.day%365===0?1:0;let chance=Math.random();if(c.coins>=20&&chance>.35){c.coins-=20;c.progress=Math.min(100,c.progress+2);c.status="محنت اور تربیت کے ذریعے آگے بڑھ رہا ہے";if(c.progress>=100){c.level++;c.progress=10;c.status="نئے مرحلے میں ترقی کرگیا";c.need=nextNeed(c);c.needCoins=nextCost(c);log(`${c.name} لیول ${c.level} پر پہنچ گیا!`)} }else if(chance<.25){c.status="نئے موقع کی تلاش میں ہے";log(`${c.name} کو ایک نیا موقع ملا، مگر وسائل درکار ہیں۔`)}else{c.status="اپنے اگلے قدم کی تیاری کر رہا ہے"}});log("دن ختم ہوا؛ کرداروں کی زندگی میں وقت آگے بڑھا۔");saveData()}
+function details(id){let c=state.characters.find(x=>x.id===id);alert(`${c.name}\nعمر: ${c.age}\nکردار: ${c.type}\nحالت: ${c.status}\nمقصد: ${c.goal}\nترقی: ${c.progress}%\nلیول: ${c.level}\nضرورت: ${c.need} (${c.needCoins} Coins)\nکردار کے Coins: ${c.coins}`)}
+function resetDemo(){if(confirm("تمام مقامی گیم ڈیٹا ری سیٹ کرکے Demo دوبارہ شروع کریں؟")){state={coins:1000,day:1,worldLevel:1,characters:starter.map(x=>({...x})),logs:["دن 1: LIFEVERSE دنیا دوبارہ قائم ہوئی۔"]};saveData()}}
+render();
+</script>
+</body>
+</html>
