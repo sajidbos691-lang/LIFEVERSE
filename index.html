@@ -195,7 +195,7 @@ function resizeCity(){
  const y1=H*.16,y2=H*.40,y3=H*.66;
  places[0].x=22;places[0].y=y1;places[1].x=688;places[1].y=y1;
  places[2].x=22;places[2].y=y2;places[3].x=688;places[3].y=y2;places[4].x=355;places[4].y=y3;
- state.characters.forEach((c,i)=>{if(!c._placed){c.x=450+(i-1)*42;c.y=H*.53+(i%2)*18;c._placed=true;c.tx=c.x;c.ty=c.y;}});
+ state.characters.forEach((c,i)=>{if(!c._placed){c.x=450+(i-1)*42;c.y=H*.53+(i%2)*18;c._placed=true;c.tx=0;c.ty=0;c.lastMove=-9999;}});
 }
 resizeCity();window.addEventListener("resize",resizeCity);
 function roundRect(x,y,w,h,r,fill,stroke){ctx.beginPath();ctx.roundRect(x,y,w,h,r);ctx.fillStyle=fill;ctx.fill();if(stroke){ctx.strokeStyle=stroke;ctx.lineWidth=2;ctx.stroke()}}
