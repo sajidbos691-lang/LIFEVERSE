@@ -111,12 +111,12 @@ header{z-index:16!important}
 <header><div><div class="brand">LIFE<span>VERSE</span></div><div class="tagline">YOUR GIFT. THEIR LIFE. THEIR FUTURE.</div></div><div class="headright"><span class="chip">👑 SINGLE HOST ACCOUNT · UNLIMITED COINS</span><span class="chip" id="clock">DAY 01 · MORNING</span></div></header>
 <main>
 <div class="game-hud"><div class="hud-pill">🪙 HOST <b>∞</b></div><div class="hud-pill">👥 <b id="gameCitizens">3</b> LIVES</div><div class="hud-pill live">WORLD LIVE</div></div><div class="game-actions"><button class="day-game" id="gameNextDay">⏭ NEXT DAY</button><button class="gift-game" id="gameGift">🎁 SEND GIFT</button></div>
-<section class="hero"><div><h1>A living world. Every character has a story.</h1><p>Autonomous AI characters choose their own actions, learn skills and shape hidden futures. Your gifts can change their opportunities.</p></div><div class="stats"><div class="stat"><b id="coins">1,000</b><small>YOUR COINS</small></div><div class="stat"><b id="count">3</b><small>LIVES</small></div><div class="stat"><b id="day">1</b><small>DAY</small></div><div class="stat"><b id="giftCount">0</b><small>GIFTS LOGGED</small></div><div class="stat"><b id="supported">0</b><small>COINS GIVEN</small></div></div></section>
+<section class="hero"><div><h1>A living world. Every character has a story.</h1><p>The World Director simulation guides citizens as they choose activities, learn skills and shape hidden futures. Your gifts can change their opportunities.</p></div><div class="stats"><div class="stat"><b id="coins">1,000</b><small>YOUR COINS</small></div><div class="stat"><b id="count">3</b><small>LIVES</small></div><div class="stat"><b id="day">1</b><small>DAY</small></div><div class="stat"><b id="giftCount">0</b><small>GIFTS LOGGED</small></div><div class="stat"><b id="supported">0</b><small>COINS GIVEN</small></div></div></section>
 <nav class="tabs"><button class="tab active" data-tab="world">🌍 LIVE WORLD</button><button class="tab" data-tab="people">🧑‍🤝‍🧑 CHARACTERS</button><button class="tab" data-tab="admin">🎁 GIFTS</button><button class="tab" data-tab="story">📖 WORLD STORIES</button></nav>
 <div class="layout">
 <section>
 <div class="section active" id="world">
-<div class="card"><div class="worldtop"><div><h2>🌆 LIFEVERSE CITY</h2><div class="sub"><span class="live">LIVE SIMULATION</span> · AUTONOMOUS AI · Characters choose their own actions</div></div><div class="worldtools"><button class="btn ghost tiny" id="pause">Ⅱ PAUSE</button><button class="btn ghost tiny" id="speed">SPEED 1×</button></div></div>
+<div class="card"><div class="worldtop"><div><h2>🌆 LIFEVERSE CITY</h2><div class="sub"><span class="live">LIVE SIMULATION</span> · WORLD DIRECTOR · Citizens choose their own activities</div></div><div class="worldtools"><button class="btn ghost tiny" id="pause">Ⅱ PAUSE</button><button class="btn ghost tiny" id="speed">SPEED 1×</button></div></div>
 <div class="worldframe"><div id="timeWeather">DAYLIGHT · CLEAR</div><canvas id="city3d" aria-label="Interactive three-dimensional LIFEVERSE city"></canvas><canvas id="city" width="900" height="560" aria-label="Animated LIFEVERSE virtual city"></canvas></div><div class="worldlegend"><span>🏫 School</span><span>🏪 Market</span><span>🏠 Home</span><span>🌳 Park</span><span>🧑 Characters walk around</span></div><p class="sub">Watch the city: characters walk to destinations, spend time at locations and move on to their next activity. Autonomous on-device life simulation. Private goals stay hidden; current actions are visible.</p></div>
 <div class="card"><h2>👥 PEOPLE IN THIS WORLD</h2><div id="worldPeople" class="people"></div></div></div>
 <div class="section" id="people"><div class="card"><h2>All characters and their lives</h2><div class="sub">See each character’s age, role, needs, progress and current activity.</div><div id="allPeople" class="people" style="margin-top:12px"></div></div></div>
@@ -144,7 +144,7 @@ function randomNeed(c){return needFor(c)[Math.floor(Math.random()*3)]}
 function statusFor(c){return c.activity==="School"?"Studying":c.activity==="Market"?"Working on business":c.activity==="Park"?"Practising creative skills":c.activity==="Home"?"Resting":"Learning a new skill"}
 
 /* AUTONOMOUS LIFE AI: independent decisions and private long-term futures */
-const AI_ENGINE={name:"LIFEVERSE Autonomous Life Engine",version:"1.0",mode:"on-device simulation",privatePlans:true};
+const AI_ENGINE={name:"LIFEVERSE World Director Engine",version:"1.0",mode:"on-device simulation",privatePlans:true};
 function initBrain(c){
  if(!c.brain)c.brain={energy:65,mood:60,curiosity:45,discipline:40,goal:"finding a direction",nextThink:0,history:[],privateFuture:""};
  const b=c.brain;
@@ -310,13 +310,13 @@ try{
   {name:"HOMES",x:-15,z:12,color:0xd7a0c8,roof:0x674d83,icon:"🏠",need:"REST"},
   {name:"PARK",x:15,z:12,color:0x8bc783,roof:0x34784c,icon:"🌳",need:"TRAIN"},
   {name:"WORKSHOP",x:0,z:30,color:0x9eafc8,roof:0x50627f,icon:"⚒",need:"SKILLS"},
-  {name:"HOSPITAL",x:-25,z:-4,color:0xf0e8df,roof:0xc65e68,icon:"✚",need:"HEALTH"},
-  {name:"CAFE",x:25,z:-4,color:0xd9a56f,roof:0x80543c,icon:"☕",need:"COMMUNITY"},
-  {name:"LIBRARY",x:-25,z:28,color:0xb5c8df,roof:0x536b91,icon:"📖",need:"LEARN"},
-  {name:"FAMILY HOMES",x:25,z:28,color:0xe0b8a2,roof:0x8a5c62,icon:"🏘",need:"FAMILY"},
-  {name:"GROCERY",x:-27,z:-29,color:0x9bd1b0,roof:0x397b62,icon:"🥬",need:"SUPPLIES"},
-  {name:"CITY HALL",x:27,z:-29,color:0xc3b8e8,roof:0x67559a,icon:"🏛",need:"COMMUNITY"},
-  {name:"SPORTS CLUB",x:0,z:-39,color:0x9ecbd9,roof:0x3e788e,icon:"⚽",need:"FITNESS"}
+  {name:"HOSPITAL",x:-18,z:-8,color:0xf0e8df,roof:0xc65e68,icon:"✚",need:"HEALTH"},
+  {name:"CAFE",x:18,z:-8,color:0xd9a56f,roof:0x80543c,icon:"☕",need:"COMMUNITY"},
+  {name:"LIBRARY",x:-18,z:23,color:0xb5c8df,roof:0x536b91,icon:"📖",need:"LEARN"},
+  {name:"FAMILY HOMES",x:18,z:23,color:0xe0b8a2,roof:0x8a5c62,icon:"🏘",need:"FAMILY"},
+  {name:"GROCERY",x:-18,z:-29,color:0x9bd1b0,roof:0x397b62,icon:"🥬",need:"SUPPLIES"},
+  {name:"CITY HALL",x:18,z:-29,color:0xc3b8e8,roof:0x67559a,icon:"🏛",need:"COMMUNITY"},
+  {name:"SPORTS CLUB",x:0,z:-34,color:0x9ecbd9,roof:0x3e788e,icon:"⚽",need:"FITNESS"}
  ];
  const buildings=[];
  for(const d of buildingDefs){
