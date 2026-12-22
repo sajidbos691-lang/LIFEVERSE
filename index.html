@@ -110,7 +110,7 @@ header{z-index:16!important}
 <body>
 <header><div><div class="brand">LIFE<span>VERSE</span></div><div class="tagline">YOUR GIFT. THEIR LIFE. THEIR FUTURE.</div></div><div class="headright"><span class="chip">👑 SINGLE HOST ACCOUNT · UNLIMITED COINS</span><span class="chip" id="clock">DAY 01 · MORNING</span></div></header>
 <main>
-<div class="game-hud"><div class="hud-pill">🪙 HOST <b>∞</b></div><div class="hud-pill">👥 <b id="gameCitizens">3</b> LIVES</div><div class="hud-pill live">WORLD LIVE</div></div><div class="game-actions"><button class="day-game" id="gameNextDay">⏭ NEXT DAY</button><button class="gift-game" id="gameGift">🎁 SEND GIFT</button></div>
+<div class="game-hud"><div class="hud-pill">🪙 HOST <b>∞</b></div><div class="hud-pill">👥 <b id="gameCitizens">3</b> LIVES</div><div class="hud-pill live">WORLD LIVE</div><div class="hud-pill" id="aiStatus">AI: LOCAL BACKUP</div></div><div class="game-actions"><button class="day-game" id="gameNextDay">⏭ NEXT DAY</button><button class="gift-game" id="gameGift">🎁 SEND GIFT</button></div>
 <section class="hero"><div><h1>A living world. Every character has a story.</h1><p>The World Director simulation guides citizens as they choose activities, learn skills and shape hidden futures. Your gifts can change their opportunities.</p></div><div class="stats"><div class="stat"><b id="coins">1,000</b><small>YOUR COINS</small></div><div class="stat"><b id="count">3</b><small>LIVES</small></div><div class="stat"><b id="day">1</b><small>DAY</small></div><div class="stat"><b id="giftCount">0</b><small>GIFTS LOGGED</small></div><div class="stat"><b id="supported">0</b><small>COINS GIVEN</small></div></div></section>
 <nav class="tabs"><button class="tab active" data-tab="world">🌍 LIVE WORLD</button><button class="tab" data-tab="people">🧑‍🤝‍🧑 CHARACTERS</button><button class="tab" data-tab="admin">🎁 GIFTS</button><button class="tab" data-tab="story">📖 WORLD STORIES</button></nav>
 <div class="layout">
@@ -144,7 +144,36 @@ function randomNeed(c){return needFor(c)[Math.floor(Math.random()*3)]}
 function statusFor(c){return c.activity==="School"?"Studying":c.activity==="Market"?"Working on business":c.activity==="Park"?"Practising creative skills":c.activity==="Home"?"Resting":"Learning a new skill"}
 
 /* AUTONOMOUS LIFE AI: independent decisions and private long-term futures */
-const AI_ENGINE={name:"LIFEVERSE World Director Engine",version:"1.0",mode:"on-device simulation",privatePlans:true};
+const AI_ENGINE={name:"LIFEVERSE World Director",version:"2.0",mode:"Gemini cloud AI + local fallback",privatePlans:true};
+const LIFEVERSE_SUPABASE_URL="https://qipkudooxohznrljablq.supabase.co";
+const LIFEVERSE_SUPABASE_ANON="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InFpcGt1ZG9veG9oem5ybGphYmx xIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc5NjczOTUsImV4cCI6MjExMzU0MzM5NX0.mwiDuhRovPyJZY32_Ck636dfSJlRWQIDeJSx_RQ7Jc0".replace("bmx x","bmx");
+let directorBusy=false,directorLast=0;
+function setAIStatus(t){const e=document.getElementById("aiStatus");if(e)e.textContent=t;}
+async function askGeminiWorldDirector(){
+ if(directorBusy||Date.now()-directorLast<85000)return;
+ directorBusy=true;directorLast=Date.now();setAIStatus("AI: THINKING");
+ try{
+  const response=await fetch(LIFEVERSE_SUPABASE_URL+"/functions/v1/lifeverse-director",{
+   method:"POST",
+   headers:{"Content-Type":"application/json","apikey":LIFEVERSE_SUPABASE_ANON,"Authorization":"Bearer "+LIFEVERSE_SUPABASE_ANON},
+   body:JSON.stringify({day:state.day,characters:state.characters.map(c=>({id:c.id,name:c.name,type:c.type,activity:c.activity,status:c.status,need:c.need,coins:c.coins,progress:c.progress,level:c.level}))})
+  });
+  const data=await response.json();
+  if(!response.ok)throw new Error(data.message||data.error||"AI unavailable");
+  let applied=0;
+  (data.decisions||[]).forEach(d=>{
+   const c=state.characters.find(x=>String(x.id)===String(d.id));
+   if(!c||!["Home","School","Market","Park","Workshop","Hospital","Library","Cafe","Grocery","Sports Club","City Hall"].includes(d.place))return;
+   c.activity=d.place;c.status=String(d.action||"Exploring the city").slice(0,90);c.tx=0;c.lastMove=0;c.brain=c.brain||{};c.brain.nextThink=simClock+360;applied++;
+  });
+  if(data.world_event){log("GEMINI WORLD DIRECTOR: "+data.world_event);render();}
+  if(applied){persist();render();setAIStatus("AI: GEMINI LIVE · "+data.model);}
+  else setAIStatus("AI: LOCAL LIFE ACTIVE");
+ }catch(e){setAIStatus("AI: LOCAL BACKUP");console.warn("LIFEVERSE Gemini:",e.message);}
+ finally{directorBusy=false;}
+}
+setTimeout(askGeminiWorldDirector,12000);
+setInterval(askGeminiWorldDirector,90000);
 function initBrain(c){
  if(!c.brain)c.brain={energy:65,mood:60,curiosity:45,discipline:40,goal:"finding a direction",nextThink:0,history:[],privateFuture:""};
  const b=c.brain;
