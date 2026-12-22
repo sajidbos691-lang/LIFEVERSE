@@ -146,7 +146,7 @@ function statusFor(c){return c.activity==="School"?"Studying":c.activity==="Mark
 /* AUTONOMOUS LIFE AI: independent decisions and private long-term futures */
 const AI_ENGINE={name:"LIFEVERSE World Director",version:"2.0",mode:"Gemini cloud AI + local fallback",privatePlans:true};
 const LIFEVERSE_SUPABASE_URL="https://qipkudooxohznrljablq.supabase.co";
-const LIFEVERSE_SUPABASE_ANON="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InFpcGt1ZG9veG9oem5ybGphYmx xIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc5NjczOTUsImV4cCI6MjExMzU0MzM5NX0.mwiDuhRovPyJZY32_Ck636dfSJlRWQIDeJSx_RQ7Jc0".replace("bmx x","bmx");
+const LIFEVERSE_SUPABASE_ANON="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InFpcGt1ZG9veG9oem5ybGphYmxqIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc5NjczOTUsImV4cCI6MjExMzU0MzM5NX0.mwiDuhRovPyJZY32_Ck636dfSJlRWQIDeJSx_RQ7Jc0";
 let directorBusy=false,directorLast=0;
 function setAIStatus(t){const e=document.getElementById("aiStatus");if(e)e.textContent=t;}
 async function askGeminiWorldDirector(){
