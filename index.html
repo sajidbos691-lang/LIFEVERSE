@@ -189,23 +189,62 @@ document.getElementById("modalClose").onclick=()=>document.getElementById("modal
 document.getElementById("addGift").onclick=addGift;document.getElementById("quickGift").onclick=()=>openModal("🎁 Record a LIVE gift",giftFormHtml());document.getElementById("gameGift").onclick=()=>openModal("🎁 Record a LIVE gift",giftFormHtml());document.getElementById("gameNextDay").onclick=nextDay;document.getElementById("create").onclick=createCharacter;document.getElementById("nextDay").onclick=nextDay;document.getElementById("save").onclick=()=>{persist();alert("Game saved.")};document.getElementById("reset").onclick=resetGame;
 document.getElementById("pause").onclick=e=>{paused=!paused;e.currentTarget.textContent=paused?"▶ PLAY":"Ⅱ PAUSE"};document.getElementById("speed").onclick=e=>{speed=speed===1?2:speed===2?3:1;e.currentTarget.textContent="SPEED "+speed+"×"};
 // Canvas town: a small top-down/isometric-inspired living city with animated citizens.
-const canvas=document.getElementById("city"),ctx=canvas.getContext("2d");let W=900,H=560,walkers=[];
+const canvas=document.getElementById("city"),ctx=canvas.getContext("2d");let W=900,H=900,walkers=[];
+function resizeCity(){
+ const ratio=window.innerHeight/Math.max(1,window.innerWidth);H=Math.max(500,Math.min(2200,900*ratio));canvas.width=900;canvas.height=Math.round(H);
+ const y1=H*.16,y2=H*.40,y3=H*.66;
+ places[0].x=22;places[0].y=y1;places[1].x=688;places[1].y=y1;
+ places[2].x=22;places[2].y=y2;places[3].x=688;places[3].y=y2;places[4].x=355;places[4].y=y3;
+ state.characters.forEach((c,i)=>{if(!c._placed){c.x=450+(i-1)*42;c.y=H*.53+(i%2)*18;c._placed=true;c.tx=c.x;c.ty=c.y;}});
+}
+resizeCity();window.addEventListener("resize",resizeCity);
 function roundRect(x,y,w,h,r,fill,stroke){ctx.beginPath();ctx.roundRect(x,y,w,h,r);ctx.fillStyle=fill;ctx.fill();if(stroke){ctx.strokeStyle=stroke;ctx.lineWidth=2;ctx.stroke()}}
-function building(p){let x=p.x,y=p.y;let jobs={School:"STUDY · NEEDS 100 COINS",Market:"WORK · NEEDS 250 COINS",Home:"REST · SAFE PLACE",Park:"TRAIN · NEEDS 80 COINS",Workshop:"SKILLS · EARN COINS"};ctx.fillStyle="#0004";ctx.beginPath();ctx.ellipse(x+96,y+105,108,17,0,0,Math.PI*2);ctx.fill();ctx.fillStyle="#536e64";ctx.fillRect(x-5,y+91,200,12);roundRect(x-4,y-31,198,25,10,"#10243beF","#fff9");ctx.fillStyle="#fff";ctx.font="bold 11px system-ui";ctx.textAlign="center";ctx.fillText(jobs[p.name]||"LIFE · WORK · GROW",x+95,y-14);roundRect(x,y,190,96,12,p.color,"#ffffff");ctx.fillStyle="#ffffff40";ctx.fillRect(x+7,y+7,176,5);ctx.fillStyle="#fff";ctx.font="bold 16px system-ui";ctx.textAlign="center";ctx.fillText(p.name,x+95,y+23);ctx.font="39px system-ui";ctx.fillText(p.emoji,x+95,y+66);ctx.fillStyle="#41536a";ctx.fillRect(x+80,y+75,30,21);ctx.fillStyle="#eaf4ff";ctx.fillRect(x+16,y+43,35,27);ctx.fillRect(x+139,y+43,35,27);ctx.fillStyle="#8fd4ef";ctx.fillRect(x+19,y+46,29,21);ctx.fillRect(x+142,y+46,29,21);ctx.fillStyle="#ffffff88";ctx.fillRect(x+32,y+46,2,21);ctx.fillRect(x+155,y+46,2,21)}
-function drawCity(){ctx.clearRect(0,0,W,H);let g=ctx.createLinearGradient(0,0,0,H);g.addColorStop(0,"#b5dba5");g.addColorStop(1,"#5e9d78");ctx.fillStyle=g;ctx.fillRect(0,0,W,H);ctx.fillStyle="#ffffff30";ctx.beginPath();ctx.arc(805,55,28,0,Math.PI*2);ctx.fill();ctx.fillStyle="#fff7";ctx.beginPath();ctx.arc(805,55,19,0,Math.PI*2);ctx.fill();
- // grassy tile texture
- for(let y=10;y<H;y+=42)for(let x=10;x<W;x+=42){ctx.fillStyle=((x+y)%3)?"#ffffff08":"#234d3510";ctx.fillRect(x,y,30,2)}
- // roads
- ctx.fillStyle="#aab4b1";ctx.fillRect(0,245,W,72);ctx.fillRect(380,0,72,H);ctx.fillStyle="#f5e7b2";for(let x=8;x<W;x+=50)ctx.fillRect(x,279,27,4);for(let y=8;y<H;y+=50)ctx.fillRect(417,y,4,27);
- // park pond and trees
- ctx.fillStyle="#64b8d4";ctx.beginPath();ctx.ellipse(755,470,70,35,-.2,0,Math.PI*2);ctx.fill();for(let i=0;i<9;i++){let x=545+(i%3)*38,y=370+Math.floor(i/3)*38;ctx.fillStyle="#684c35";ctx.fillRect(x-4,y+8,8,19);ctx.fillStyle=i%2?"#267b4e":"#348b54";ctx.beginPath();ctx.arc(x,y,17,0,Math.PI*2);ctx.fill()}
+function building(p){let x=p.x,y=p.y;let jobs={School:"STUDY · NEEDS 100 COINS",Market:"WORK · NEEDS 250 COINS",Home:"REST · SAFE PLACE",Park:"TRAIN · NEEDS 80 COINS",Workshop:"SKILLS · EARN COINS"};
+ ctx.fillStyle="#0005";ctx.beginPath();ctx.ellipse(x+95,y+112,103,13,0,0,Math.PI*2);ctx.fill();
+ // roof, walls, windows, door and sign make each place readable at phone size
+ ctx.fillStyle="#694b43";ctx.beginPath();ctx.moveTo(x-8,y+12);ctx.lineTo(x+95,y-42);ctx.lineTo(x+198,y+12);ctx.closePath();ctx.fill();
+ roundRect(x,y+9,190,92,8,p.color,"#fff");
+ ctx.fillStyle="#24364c";ctx.fillRect(x+78,y+60,34,41);
+ ctx.fillStyle="#bcecff";ctx.fillRect(x+14,y+39,40,29);ctx.fillRect(x+136,y+39,40,29);
+ ctx.strokeStyle="#fff";ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(x+34,y+39);ctx.lineTo(x+34,y+68);ctx.moveTo(x+14,y+53);ctx.lineTo(x+54,y+53);ctx.moveTo(x+156,y+39);ctx.lineTo(x+156,y+68);ctx.moveTo(x+136,y+53);ctx.lineTo(x+176,y+53);ctx.stroke();
+ roundRect(x-3,y-67,196,23,7,"#10243bef","#fff");
+ ctx.fillStyle="#fff";ctx.font="bold 12px system-ui";ctx.textAlign="center";ctx.fillText(p.name.toUpperCase(),x+95,y-51);
+ roundRect(x-4,y+108,198,24,8,"#10243bef","#fff9");ctx.fillStyle="#fff3c4";ctx.font="bold 10px system-ui";ctx.fillText(jobs[p.name]||"LIFE · WORK · GROW",x+95,y+124);
+ ctx.font="25px system-ui";ctx.fillText(p.emoji,x+95,y+31);
+}
+function drawCity(){ctx.clearRect(0,0,W,H);let g=ctx.createLinearGradient(0,0,0,H);g.addColorStop(0,"#b8dfa0");g.addColorStop(1,"#43865f");ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
+ // park lawns, paths and a connected town road network
+ for(let y=0;y<H;y+=46)for(let x=0;x<W;x+=46){ctx.fillStyle=((x+y)%3)?"#ffffff0b":"#214d3012";ctx.fillRect(x+5,y+8,25,3)}
+ const roadY=H*.53;ctx.fillStyle="#aeb8b4";ctx.fillRect(0,roadY-38,W,76);ctx.fillRect(408,0,84,H);
+ ctx.fillStyle="#f9e7a9";for(let x=8;x<W;x+=58)ctx.fillRect(x,roadY-2,30,4);for(let y=8;y<H;y+=58)ctx.fillRect(448,y,4,30);
+ // trees and pond on the green edges
+ for(let i=0;i<14;i++){let x=25+(i*67)%850,y=H*.84+(i%3)*35;ctx.fillStyle="#674b35";ctx.fillRect(x-5,y+12,10,23);ctx.fillStyle=i%2?"#267b4e":"#348b54";ctx.beginPath();ctx.arc(x,y,19,0,Math.PI*2);ctx.fill();ctx.beginPath();ctx.arc(x-12,y+5,12,0,Math.PI*2);ctx.fill()}
+ ctx.fillStyle="#56b8d8";ctx.beginPath();ctx.ellipse(760,H*.91,70,32,-.2,0,Math.PI*2);ctx.fill();
  places.forEach(building);
- // path markers
- ctx.fillStyle="#fff9";ctx.font="11px system-ui";ctx.textAlign="center";ctx.fillText("LIFEVERSE AVENUE",450,237);ctx.fillText("CENTRAL SQUARE",450,340);
+ ctx.fillStyle="#fff";ctx.font="bold 12px system-ui";ctx.textAlign="center";ctx.fillText("LIFEVERSE AVENUE",450,roadY-48);ctx.fillText("CENTRAL SQUARE",450,roadY+58);
  state.characters.forEach((c,i)=>drawCitizen(c,i));
 }
-function drawCitizen(c,i){let x=c.x||100+i*60,y=c.y||330,phase=simClock*.19+i*1.7,step=Math.sin(phase),bob=Math.abs(Math.sin(phase))*1.8,coat=["#4659a8","#b05e49","#8a5a9e","#297d78","#9c7037"][i%5];ctx.save();ctx.translate(x,y+bob);ctx.fillStyle="#0004";ctx.beginPath();ctx.ellipse(0,12,15,6,0,0,Math.PI*2);ctx.fill();ctx.strokeStyle="#27354b";ctx.lineWidth=4;ctx.lineCap="round";ctx.beginPath();ctx.moveTo(-4,4);ctx.lineTo(-5+step*4,12);ctx.moveTo(4,4);ctx.lineTo(5-step*4,12);ctx.stroke();ctx.strokeStyle=coat;ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(-7,-7);ctx.lineTo(-12-step*2,1);ctx.moveTo(7,-7);ctx.lineTo(12+step*2,1);ctx.stroke();ctx.fillStyle=coat;ctx.beginPath();ctx.roundRect(-9,-15,18,22,6);ctx.fill();ctx.fillStyle="#f0c6a1";ctx.beginPath();ctx.arc(0,-23,9,0,Math.PI*2);ctx.fill();ctx.fillStyle="#263044";ctx.beginPath();ctx.arc(0,-26,9,Math.PI,Math.PI*2);ctx.fill();ctx.fillRect(-8,-26,16,3);ctx.fillStyle="#fff";ctx.font="bold 10px system-ui";ctx.textAlign="center";let label=c.name;let tw=ctx.measureText(label).width;roundRect(-tw/2-7,-49,tw+14,16,7,"#14233df5","#ffffff88");ctx.fillStyle="#fff";ctx.fillText(label,0,-37);let aiText="AI DECIDES";ctx.font="bold 7px system-ui";let aiw=ctx.measureText(aiText).width;roundRect(-aiw/2-6,-88,aiw+12,13,6,"#173b36","#9af0c8");ctx.fillStyle="#baffdf";ctx.fillText(aiText,0,-79);let needText="NEEDS "+fmt(c.needCoins)+" COINS";ctx.font="bold 9px system-ui";let nw=ctx.measureText(needText).width;roundRect(-nw/2-8,-70,nw+16,17,7,"#fff0c9","#8c5a19");ctx.fillStyle="#50320c";ctx.fillText(needText,0,-58);ctx.font="bold 8px system-ui";let workText=(c.activity||"WORK").toUpperCase();let ww=ctx.measureText(workText).width;roundRect(-ww/2-7,17,ww+14,14,6,"#10243ddd","#ffffff55");ctx.fillStyle="#e9f8ff";ctx.fillText(workText,0,27);ctx.restore()}
-function destination(c){let targets=places.map(p=>({x:p.x+95,y:p.y+120,name:p.name}));let t=targets[(Math.floor(simClock/500)+c.id)%targets.length];if(c.activity==="School")t=targets[0];if(c.activity==="Market")t=targets[1];if(c.activity==="Home")t=targets[2];if(c.activity==="Park")t=targets[3];if(c.activity==="Workshop")t=targets[4];return t}
+function drawCitizen(c,i){let x=c.x||100+i*60,phase=simClock*.19+i*1.7,step=Math.sin(phase),bob=Math.abs(Math.sin(phase))*2,coat=["#4059a8","#b65d43","#8756a2","#267b78","#a47736"][i%5];ctx.save();ctx.translate(x,c.y+bob);
+ // shadow and animated legs
+ ctx.fillStyle="#0005";ctx.beginPath();ctx.ellipse(0,13,16,6,0,0,Math.PI*2);ctx.fill();
+ ctx.strokeStyle="#263348";ctx.lineWidth=5;ctx.lineCap="round";ctx.beginPath();ctx.moveTo(-5,1);ctx.lineTo(-7+step*6,13);ctx.moveTo(5,1);ctx.lineTo(7-step*6,13);ctx.stroke();
+ // arms swing opposite to legs
+ ctx.strokeStyle=coat;ctx.lineWidth=5;ctx.beginPath();ctx.moveTo(-7,-14);ctx.lineTo(-13-step*5,-3);ctx.moveTo(7,-14);ctx.lineTo(13+step*5,-3);ctx.stroke();
+ // body and neck
+ ctx.fillStyle=coat;ctx.beginPath();ctx.roundRect(-10,-20,20,27,6);ctx.fill();ctx.fillStyle="#e9b995";ctx.fillRect(-3,-25,6,7);
+ // head, hair and face details
+ ctx.fillStyle="#f0c49e";ctx.beginPath();ctx.arc(0,-33,10,0,Math.PI*2);ctx.fill();
+ ctx.fillStyle="#352b2b";ctx.beginPath();ctx.arc(0,-37,10,Math.PI,Math.PI*2);ctx.fill();ctx.fillRect(-10,-37,4,8);ctx.fillRect(6,-37,4,8);
+ ctx.fillStyle="#202b3a";ctx.beginPath();ctx.arc(-3,-33,1.2,0,Math.PI*2);ctx.arc(3,-33,1.2,0,Math.PI*2);ctx.fill();
+ ctx.strokeStyle="#9a5145";ctx.lineWidth=1.2;ctx.beginPath();ctx.arc(0,-30,3,.15,Math.PI-.15);ctx.stroke();
+ // clear readable labels above every citizen
+ let label=c.name,needText="NEEDS "+fmt(c.needCoins)+" COINS",workText=(c.activity||"WORK").toUpperCase();
+ ctx.font="bold 12px system-ui";let tw=ctx.measureText(label).width;roundRect(-tw/2-9,-87,tw+18,19,7,"#10233df5","#fff");
+ ctx.fillStyle="#fff";ctx.textAlign="center";ctx.fillText(label,0,-73);
+ ctx.font="bold 9px system-ui";let nw=ctx.measureText(needText).width;roundRect(-nw/2-7,-65,nw+14,16,6,"#fff0c9","#8c5a19");ctx.fillStyle="#50320c";ctx.fillText(needText,0,-53);
+ ctx.font="bold 9px system-ui";let ww=ctx.measureText(workText).width;roundRect(-ww/2-7,19,ww+14,16,6,"#10243def","#fff");ctx.fillStyle="#e9f8ff";ctx.fillText(workText,0,31);
+ ctx.restore()}
+function destination(c){let targets=places.map(p=>({x:p.x+95,y:p.y+145,name:p.name}));let t=targets[(Math.floor(simClock/500)+c.id)%targets.length];if(c.activity==="School")t=targets[0];if(c.activity==="Market")t=targets[1];if(c.activity==="Home")t=targets[2];if(c.activity==="Park")t=targets[3];if(c.activity==="Workshop")t=targets[4];return t}
 function tick(){if(!paused){simClock+=speed;state.characters.forEach((c,i)=>{if(!Number.isFinite(c.x)){c.x=90+i*80;c.y=330}if(!c.brain)initBrain(c);if(simClock>=(c.brain.nextThink||0))aiDecide(c,"independent real-time decision");if(!c.tx||simClock-c.lastMove>150){let t=destination(c);c.tx=t.x+(i%3-1)*20;c.ty=t.y+(i%2?15:-10);c.lastMove=simClock;if(Math.random()<.22){let acts=["School","Market","Park","Home","Workshop"];c.activity=acts[Math.floor(Math.random()*acts.length)];c.status=statusFor(c)}}let dx=c.tx-c.x,dy=c.ty-c.y,d=Math.hypot(dx,dy);if(d>3){c.x+=dx/d*.75*speed;c.y+=dy/d*.75*speed}else if(Math.random()<.012){c.lastMove=0} });if(Math.floor(simClock/900)!==lastTick){lastTick=Math.floor(simClock/900);persist();render()}}drawCity();requestAnimationFrame(tick)}
 // Ensure new citizens start at sensible visible coordinates and old saves remain compatible.
 state.characters.forEach((c,i)=>{if(!Number.isFinite(c.x)){c.x=90+i*75;c.y=330}if(!c.activity)c.activity="Home";if(!c.tx)c.tx=c.x;if(!c.ty)c.ty=c.y;if(!c.skill)c.skill=10});
