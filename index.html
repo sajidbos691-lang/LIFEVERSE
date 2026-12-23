@@ -436,8 +436,67 @@ try{
   renderer.render(scene,camera)
  }
  function resize(){fit()}window.addEventListener("resize",resize);fit();document.getElementById("threeHint")?.remove();const hint=document.createElement("div");hint.id="threeHint";hint.textContent="4D LIFE WORLD · DRAG TO ROTATE · PINCH TO ZOOM";document.body.appendChild(hint);setTimeout(()=>hint.remove(),7000);
- scene.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true}});window.LIFEVERSE_INTERACTIVE_LIFE_V3=true;window.LIFEVERSE_3D=true;window.LIFEVERSE_4D=true;window.LIFEVERSE_SMART_REALISM_V2=true;window.LIFEVERSE_CITY_DIRECTOR_V1=true;requestAnimationFrame(animate);
+ window.LIFEVERSE_RESET_CAMERA=()=>{yaw=.45;tilt=.82;zoom=1;placeCamera()};scene.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true}});window.LIFEVERSE_INTERACTIVE_LIFE_V3=true;window.LIFEVERSE_3D=true;window.LIFEVERSE_4D=true;window.LIFEVERSE_SMART_REALISM_V2=true;window.LIFEVERSE_CITY_DIRECTOR_V1=true;requestAnimationFrame(animate);
 }catch(err){console.error("LIFEVERSE 3D engine:",err);const note=document.createElement("div");note.id="threeHint";note.textContent="3D needs WebGL and an internet connection. Reload to retry.";document.body.appendChild(note)}
 </script>
+
+
+<style id="LIFEVERSE_PRO_UI_V4">
+/* CINEMATIC WORLD HUD */
+#lvDirector{position:fixed;z-index:14;top:116px;left:12px;width:min(225px,43vw);padding:13px;border:1px solid #d8e8ff35;border-radius:16px;background:linear-gradient(145deg,#0b1b2ddd,#142c43c9);box-shadow:0 12px 35px #0005;backdrop-filter:blur(13px);color:#f4f8ff;font:11px/1.45 system-ui;pointer-events:auto}
+#lvDirector .lv-kicker{font-size:8px;letter-spacing:1.8px;color:#83e6d0;font-weight:900}
+#lvDirector .lv-title{font-size:14px;font-weight:950;margin:3px 0 9px}
+#lvDirector .lv-row{display:flex;justify-content:space-between;gap:8px;padding:5px 0;border-top:1px solid #ffffff12;color:#c5d6ec}
+#lvDirector b{color:#ffe09a}
+#lvDirector .lv-live{color:#70e9b7}
+#lvDirector .lv-meter{height:4px;background:#ffffff18;border-radius:9px;margin-top:8px;overflow:hidden}
+#lvDirector .lv-meter i{display:block;width:72%;height:100%;background:linear-gradient(90deg,#5ed7c4,#9c8bff);border-radius:9px}
+#lvQuick{position:fixed;z-index:16;top:116px;right:12px;display:flex;flex-direction:column;gap:7px}
+#lvQuick button{border:1px solid #ffffff45;border-radius:12px;background:#0b1b2dcc;color:#fff;padding:9px 11px;font:800 10px system-ui;backdrop-filter:blur(12px);box-shadow:0 6px 20px #0005}
+#lvQuick button:active{transform:scale(.96)}
+#lvEvent{position:fixed;z-index:14;right:12px;bottom:76px;width:min(210px,42vw);padding:10px 12px;border:1px solid #ffffff30;border-radius:13px;background:#0b1b2dcc;color:#dce9fb;font:10px/1.5 system-ui;backdrop-filter:blur(12px);box-shadow:0 8px 25px #0005}
+#lvEvent strong{display:block;color:#ffe09a;font-size:9px;letter-spacing:1px;margin-bottom:3px}
+#lvToast{position:fixed;z-index:70;left:50%;top:190px;transform:translate(-50%,-8px);opacity:0;transition:.25s;max-width:86vw;padding:10px 15px;border-radius:12px;background:#122d42ee;border:1px solid #7ee5d2;color:#fff;font:11px system-ui;pointer-events:none}
+#lvToast.show{opacity:1;transform:translate(-50%,0)}
+@media(max-width:600px){
+ #lvDirector{top:155px;left:8px;width:145px;padding:9px;font-size:9px}
+ #lvDirector .lv-title{font-size:11px;margin-bottom:5px}
+ #lvDirector .lv-row{padding:3px 0}
+ #lvQuick{top:155px;right:8px;gap:5px}
+ #lvQuick button{font-size:9px;padding:8px}
+ #lvEvent{right:8px;bottom:65px;width:145px;padding:8px;font-size:9px}
+}
+@media(max-height:620px){#lvDirector,#lvQuick{top:105px}#lvEvent{display:none}}
+</style>
+<div id="lvDirector">
+ <div class="lv-kicker">LIFEVERSE • WORLD DIRECTOR</div>
+ <div class="lv-title">A WORLD THAT LIVES</div>
+ <div class="lv-row"><span>Simulation</span><b class="lv-live">● ACTIVE</b></div>
+ <div class="lv-row"><span>Citizens online</span><b id="lvCitizens">—</b></div>
+ <div class="lv-row"><span>World day</span><b id="lvDay">01</b></div>
+ <div class="lv-row"><span>AI decisions</span><b>AUTONOMOUS</b></div>
+ <div class="lv-meter"><i></i></div>
+ </div>
+ <div id="lvQuick"><button id="lvCamera">◎ RESET CAMERA</button><button id="lvHideHud">◉ HIDE HUD</button></div>
+ <div id="lvEvent"><strong>WORLD ACTIVITY</strong><span id="lvEventText">Citizens are choosing their next activities…</span></div>
+ <div id="lvToast"></div>
+ <script>
+ (() => {
+  const $=id=>document.getElementById(id);
+  const toast=(msg)=>{const t=$("lvToast");t.textContent=msg;t.classList.add("show");clearTimeout(window.lvToastTimer);window.lvToastTimer=setTimeout(()=>t.classList.remove("show"),2100)};
+  $("lvCamera").addEventListener("click",()=>{if(window.LIFEVERSE_RESET_CAMERA){window.LIFEVERSE_RESET_CAMERA();toast("Camera view reset");}else toast("3D world is loading…");});
+  let hidden=false;$("lvHideHud").addEventListener("click",()=>{hidden=!hidden;$("lvDirector").style.display=hidden?"none":"block";$("lvEvent").style.display=hidden?"none":"block";$("lvHideHud").textContent=hidden?"◉ SHOW HUD":"◉ HIDE HUD";});
+  let lastEvent="";
+  setInterval(()=>{
+   const state=window.LIFEVERSE_STATE||{};
+   const people=Array.isArray(state.characters)?state.characters:[];
+   $("lvCitizens").textContent=people.length||$("gameCitizens")?.textContent||"0";
+   $("lvDay").textContent=String(state.day||$("day")?.textContent||1).padStart(2,"0");
+   const active=people.find(p=>p.activity);
+   const line=active?((active.name||"A citizen")+" • "+active.activity):"Citizens are exploring the neighborhood.";
+   if(line!==lastEvent){$("lvEventText").textContent=line;lastEvent=line;}
+  },2200);
+ })();
+ </script>
 
 </body></html>
