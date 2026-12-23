@@ -305,7 +305,7 @@ render();persist();requestAnimationFrame(tick);
 
 <script type="module">
 try{
- let THREE;try{THREE=await import("https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js")}catch(primaryError){console.warn("Primary 3D CDN failed; trying fallback",primaryError);THREE=await import("https://unpkg.com/three@0.170.0/build/three.module.js")}
+ let THREE;const cdnErrors=[];for(const url of ["https://esm.sh/three@0.170.0","https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","https://unpkg.com/three@0.170.0/build/three.module.js"]){try{THREE=await import(url);break}catch(e){cdnErrors.push(url+": "+(e?.message||"load failed"));console.warn("LIFEVERSE 3D CDN failed",url,e)}}if(!THREE)throw new Error("All 3D libraries failed. "+cdnErrors.join(" | "));
  const canvas=document.getElementById("city3d");
  const renderer=new THREE.WebGLRenderer({canvas,antialias:true,alpha:false,powerPreference:"high-performance"});
  renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.5));
@@ -436,8 +436,8 @@ try{
   renderer.render(scene,camera)
  }
  function resize(){fit()}window.addEventListener("resize",resize);fit();document.getElementById("threeHint")?.remove();const hint=document.createElement("div");hint.id="threeHint";hint.textContent="4D LIFE WORLD · DRAG TO ROTATE · PINCH TO ZOOM";document.body.appendChild(hint);setTimeout(()=>hint.remove(),7000);
- window.LIFEVERSE_RESET_CAMERA=()=>{yaw=.45;tilt=.82;zoom=1;placeCamera()};scene.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true}});window.LIFEVERSE_INTERACTIVE_LIFE_V4=true;window.LIFEVERSE_INTERACTIVE_LIFE_V3=true;window.LIFEVERSE_3D=true;window.LIFEVERSE_4D=true;window.LIFEVERSE_SMART_REALISM_V2=true;window.LIFEVERSE_CITY_DIRECTOR_V1=true;requestAnimationFrame(animate);
-}catch(err){console.error("LIFEVERSE 3D engine:",err);const note=document.createElement("div");note.id="threeHint";note.textContent="3D engine could not start: "+(err&&err.message?err.message:"WebGL or network unavailable")+". Showing 2D fallback.";document.body.appendChild(note)}
+ window.LIFEVERSE_RESET_CAMERA=()=>{yaw=.45;tilt=.82;zoom=1;placeCamera()};scene.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true}});window.LIFEVERSE_BUILD="3D-DIAGNOSTIC-20261223";window.LIFEVERSE_INTERACTIVE_LIFE_V5=true;window.LIFEVERSE_INTERACTIVE_LIFE_V4=true;window.LIFEVERSE_INTERACTIVE_LIFE_V3=true;window.LIFEVERSE_3D=true;window.LIFEVERSE_4D=true;window.LIFEVERSE_SMART_REALISM_V2=true;window.LIFEVERSE_CITY_DIRECTOR_V1=true;requestAnimationFrame(animate);
+}catch(err){console.error("LIFEVERSE 3D engine:",err);const note=document.createElement("div");note.id="threeHint";note.style.cssText="position:fixed;z-index:99999;top:155px;left:12px;right:12px;white-space:normal;text-align:center;background:#7b1828;color:white;padding:12px;border:2px solid white;border-radius:12px;font: bold 12px system-ui";note.textContent="3D ENGINE FAILED: "+(err&&err.message?err.message:"WebGL or network unavailable")+" · The 2D view is active.";document.body.appendChild(note);window.LIFEVERSE_3D_ERROR=String(err&&err.message||err)}
 </script>
 
 
