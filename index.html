@@ -305,7 +305,7 @@ render();persist();requestAnimationFrame(tick);
 
 <script type="module">
 try{
- const THREE=await import("https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js");
+ let THREE;try{THREE=await import("https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js")}catch(primaryError){console.warn("Primary 3D CDN failed; trying fallback",primaryError);THREE=await import("https://unpkg.com/three@0.170.0/build/three.module.js")}
  const canvas=document.getElementById("city3d");
  const renderer=new THREE.WebGLRenderer({canvas,antialias:true,alpha:false,powerPreference:"high-performance"});
  renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.5));
@@ -313,10 +313,10 @@ try{
  renderer.outputColorSpace=THREE.SRGBColorSpace;
  renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.15;renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
  const scene=new THREE.Scene();scene.background=new THREE.Color(0x9bc9e8);scene.fog=new THREE.Fog(0x9bc9e8,75,150);
- const camera=new THREE.OrthographicCamera(-22,22,49,-49,.1,250);
+ const camera=new THREE.PerspectiveCamera(43,1,.1,260);
  let yaw=.45,tilt=.82,zoom=1;
- function placeCamera(){const dist=105;camera.position.set(Math.sin(yaw)*Math.cos(tilt)*dist,Math.sin(tilt)*dist,Math.cos(yaw)*Math.cos(tilt)*dist);camera.lookAt(0,0,0);camera.zoom=zoom;camera.updateProjectionMatrix()}
- function fit(){const w=Math.max(1,canvas.clientWidth),h=Math.max(1,canvas.clientHeight),aspect=w/h;const viewH=Math.max(68,42/aspect);camera.left=-viewH*aspect/2;camera.right=viewH*aspect/2;camera.top=viewH/2;camera.bottom=-viewH/2;camera.updateProjectionMatrix();renderer.setSize(w,h,false);placeCamera()}
+ function placeCamera(){const aspect=Math.max(.35,canvas.clientWidth/Math.max(1,canvas.clientHeight)),dist=Math.max(112,53/(2*Math.tan(43*Math.PI/360)*aspect));const d=dist/zoom;camera.position.set(Math.sin(yaw)*Math.cos(tilt)*d,Math.sin(tilt)*d,Math.cos(yaw)*Math.cos(tilt)*d);camera.lookAt(0,0,0);camera.updateProjectionMatrix()}
+ function fit(){const w=Math.max(1,canvas.clientWidth),h=Math.max(1,canvas.clientHeight);camera.aspect=w/h;camera.updateProjectionMatrix();renderer.setSize(w,h,false);placeCamera()}
  const hemi=new THREE.HemisphereLight(0xe8f6ff,0x59764c,2.1);scene.add(hemi);
  const sun=new THREE.DirectionalLight(0xfff1d6,2.5);sun.position.set(-35,65,28);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);sun.shadow.camera.left=-55;sun.shadow.camera.right=55;sun.shadow.camera.top=65;sun.shadow.camera.bottom=-65;sun.shadow.bias=-0.00025;scene.add(sun);
  const mat=(color,rough=.86)=>new THREE.MeshStandardMaterial({color,roughness:rough});
@@ -436,8 +436,8 @@ try{
   renderer.render(scene,camera)
  }
  function resize(){fit()}window.addEventListener("resize",resize);fit();document.getElementById("threeHint")?.remove();const hint=document.createElement("div");hint.id="threeHint";hint.textContent="4D LIFE WORLD · DRAG TO ROTATE · PINCH TO ZOOM";document.body.appendChild(hint);setTimeout(()=>hint.remove(),7000);
- window.LIFEVERSE_RESET_CAMERA=()=>{yaw=.45;tilt=.82;zoom=1;placeCamera()};scene.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true}});window.LIFEVERSE_INTERACTIVE_LIFE_V3=true;window.LIFEVERSE_3D=true;window.LIFEVERSE_4D=true;window.LIFEVERSE_SMART_REALISM_V2=true;window.LIFEVERSE_CITY_DIRECTOR_V1=true;requestAnimationFrame(animate);
-}catch(err){console.error("LIFEVERSE 3D engine:",err);const note=document.createElement("div");note.id="threeHint";note.textContent="3D needs WebGL and an internet connection. Reload to retry.";document.body.appendChild(note)}
+ window.LIFEVERSE_RESET_CAMERA=()=>{yaw=.45;tilt=.82;zoom=1;placeCamera()};scene.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true}});window.LIFEVERSE_INTERACTIVE_LIFE_V4=true;window.LIFEVERSE_INTERACTIVE_LIFE_V3=true;window.LIFEVERSE_3D=true;window.LIFEVERSE_4D=true;window.LIFEVERSE_SMART_REALISM_V2=true;window.LIFEVERSE_CITY_DIRECTOR_V1=true;requestAnimationFrame(animate);
+}catch(err){console.error("LIFEVERSE 3D engine:",err);const note=document.createElement("div");note.id="threeHint";note.textContent="3D engine could not start: "+(err&&err.message?err.message:"WebGL or network unavailable")+". Showing 2D fallback.";document.body.appendChild(note)}
 </script>
 
 
